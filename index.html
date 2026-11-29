@@ -1307,6 +1307,12 @@ async function loadAllRecords(force){
 async function _loadAllRecordsGercek(){
   // Önce Sheets'ten yükle, sonra localStorage ile birleştir
   let sheetRecs = await loadFromSheets();
+  // Bağlantı anlık koptuysa (telefon uykudan uyanırken "Load failed") 3 sn sonra bir kez daha dene;
+  // ancak ikinci deneme de olmazsa uyarı gider (29.11.2026: gece 04:55 yalancı alarm)
+  if(sheetRecs === null && !/^sunucu cevabı/.test(_sunucuHata)){
+    await new Promise(r=>setTimeout(r, 3000));
+    sheetRecs = await loadFromSheets();
+  }
   let localRecs = loadRecords();
   // Sunucuya ulaşılamadıysa: telefondaki son kopyayı göster ama "taze" sayma (bir sonraki açılışta yine dener)
   if(sheetRecs === null){
