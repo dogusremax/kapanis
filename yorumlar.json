@@ -1,10 +1,10 @@
 {
-  "guncelleme": "29.11.2026 15:45:58",
+  "guncelleme": "30.11.2026 17:42:14",
   "ozet": [
     {
       "ad": "Umut Tokkuş",
       "yorumSayisi": 1,
-      "siteSayisi": 91
+      "siteSayisi": 94
     },
     {
       "ad": "Ayşegül Alpay",
@@ -53,7 +53,7 @@
       {
         "ad": "Umut Tokkuş",
         "toplanan": 1,
-        "site": 91,
+        "site": 94,
         "tutuyor": false
       },
       {
@@ -103,7 +103,7 @@
       {
         "ad": "Umut Tokkuş",
         "toplanan": 1,
-        "site": 91,
+        "site": 94,
         "tutuyor": false
       },
       {
@@ -159,9 +159,9 @@
   "yorumlar": [
     {
       "ad": "Umut Tokkuş",
-      "musteri": "2026-11-24T22:21:13.98+03:00",
-      "tarih": "2026-11-24",
-      "yorum": "2026-11-24T22:21:13.98+03:00"
+      "musteri": "2026-11-28T11:39:34.62+03:00",
+      "tarih": "2026-11-28",
+      "yorum": "2026-11-28T11:39:34.62+03:00"
     },
     {
       "ad": "Ayşegül Alpay",
@@ -222,7 +222,7 @@
     "hatalar": [],
     "notlar": [
       "yorum sekmesi tıklandı: true",
-      "daha-fazla sonrası metin uzunluğu: 34860",
+      "daha-fazla sonrası metin uzunluğu: 35200",
       "yorum sayfalaması 1. sayfada bitti",
       "Comment API isteği yakalanamadı",
       "yorum sekmesi ham (yalnızca teşhis, eklenmedi): 101 | json cevap: 2",
@@ -230,7 +230,7 @@
       "profil çöz: id=28250 slug=\"makbule-tokkus\" baslik=\"Makbule Tokkuş\" h1=\"\" -> EŞLEŞMEDİ",
       "profil eşleşmedi (eski danışman olabilir): makbule-tokkus | baslik: Makbule Tokkuş",
       "profil çöz: id=28251 slug=\"umut-tokkus\" baslik=\"Umut Tokkuş\" h1=\"Toplam Yorum Sayısı\" -> Umut Tokkuş",
-      "SAYI FARKI Umut Tokkuş: remax=91, toplanan=1 (kaynak:json, jsonCevap:3)",
+      "SAYI FARKI Umut Tokkuş: remax=94, toplanan=1 (kaynak:json, jsonCevap:3)",
       "profil çöz: id=40213 slug=\"aysegul-alpay\" baslik=\"Ayşegül Alpay\" h1=\"Toplam Yorum Sayısı\" -> Ayşegül Alpay",
       "SAYI FARKI Ayşegül Alpay: remax=28, toplanan=1 (kaynak:json, jsonCevap:3)",
       "profil çöz: id=47386 slug=\"aysun-yilmaz\" baslik=\"Aysun Yılmaz\" h1=\"Toplam Yorum Sayısı\" -> Aysun Yılmaz",
@@ -263,6 +263,6 @@
       "https://remaxsiteapi.remax.com.tr/api/Employee/GetEmployeeReviewSummary?EmployeeId=47387",
       "https://remaxsiteapi.remax.com.tr/api/Employee/GetEmployeeReviewSummary?EmployeeId=46769"
     ],
-    "yorumSekmesiOrnek": "Toplam Yorum Sayısı\n\n298\n\nGenel Puan Durumu\n\n5.0\n\nDüzenli Bilgilendirme\nProfesyonellik\nGüvenirlik\nİletişim Becerisi\nYapay Zeka Özeti\n\n6 yıllık sektör deneyimiyle hizmet veren RE/MAX Doğuş, müşterileri tarafından profesyonel, çözüm odaklı ve güven veren bir yaklaşımla tanımlanmaktadır. Gayrimenkul alım, satım ve kiralama süreçlerinde danışmanların sağladığı şeffaf iletişim, titiz çalışma ve yasal süreçlere gösterilen özen, müşteri memnuniyetinin temelini oluşturmaktadır. Özellikle karmaşık süreçlerin hızlı ve sorunsuz bir şekilde sonuçlandırılması ile proje bazlı yatırımlarda sunulan bilgilendirici rehberlik, ofisin genel hizmet kalitesine dair öne çıkan ortak görüşlerdir. Müşteriler, süreç boyunca gösterilen ilgi ve sorumluluk bilincini vurgulayarak, ofisin profesyonel yaklaşımından duydukları memnuniyeti ifade etmektedir.\n\n25/11/2026 tarihinde oluşturuldu\n\nR******* K*******\nDanışmanımdan aldığım hizmetten memnun kaldım. Örgördükleri süre içinde dairem istediğim rakama kiralandı.\nAraçlar ve Teknoloji, Sektör Bilgisi, Bölge Hakimliği\n25/11/2026\nMünire Cihan\nKuzey Kıbrıs projeleri bize göre çok uzak bir ihtimalken Umut bey bu ihtimali bize çok yakınlaştırdı. Sayesinde çok ama çok iyi bir hamle yaptığımızı düşünüyorum. Kendisine ve eşi Makbule hanıma sevgiler.\nBölge Hakimliği, Sektör Bilgisi, Araçlar ve Teknoloji\n24/11/2026\nOrhan Hakkı\nUmut beyin yönlendirmesi ile harika kiracılarım var artık. Kusursuz süreç için teşekkürler. Yeniden görüşmek üzere.\nBölge Hakimliği, Sektör Bilgisi, Araçlar ve Teknoloji\n24/11/2026\nYakup Tamiş\nUmut Tokkuş bey için tek kelime ile şunu söyleyebilirim ; İşini hakkıyla yapıyor. Kendisine ve ekibine çok teşekkür ederim. Kiralamam sorunsuz bir şekilde sonuçlandı. Kesinlikle tavsiye ederim.\nBölge Hakimliği, Sektör Bilgisi, Araçlar ve Teknoloji\n24/11/2026\nGül Çoktemiz\nRE/MAX Doğuş ofisinden Umut bey ile Akasya Acıbadem de bulunan mülküm vasıtasıyla tanıştık. Kendisine titiz çalışması ve özverili gayretleri için çok teşekkür ederim.\nBölge Hakimliği, Sektör Bilgisi, Araçlar ve Teknoloji\n24/11/2026\nÇiğdem Türk\nUmut bey kesinlikle bu sektörde tanışılması gereken bir emlak danışmanı. En başından beri dediklerini ve söz verdiklerini hep yerine getirdi. Şu an yeni evimizde oturuyorsak Umut beyin gayretleri çok önemliydi. Ailem adına kendisine çok teşekkür ederim.\nBölge Hakimliği, Sektör Bilgisi, Araçlar ve Teknoloji\n24/11/2026\nSevinç Boyut\nUmut Bey'in gayrimenkul sektöründeki tecrübesi konuşmalarından bile anlaşılıyor. Güven veren yaklaşımı için teşekkür ederim.\nBölge Hakimliği, Sektör Bilgisi, Araçlar ve Teknoloji\n24/11/2026\nZeynep Hakyılmaz\nGayrimenkul sektöründe bilgi, tecrübe ve güvenin bir arada olması çok önemli. Umut Bey'in yaklaşımında bu üç özelliği de görmek mümkün. Kendisine ve RE/MAX Doğuş ekibine başarılarının devamını diliyorum.\nBölge Hakimliği, Sektör Bilgisi, Araçlar ve Teknoloji\n24/11/2026\nMeltem Güzelyüz\nKuzey Kıbrıs projeleri konusunda oldukça bilgili ve güven veren bir danışman kendisi. Çok sıkıntılı bir süreci Umut bey ile çok kısa bir sürede olumluya çevirdik. Çok teşekkürler.\nBölge Hakimliği, Sektör Bilgisi, Araçlar ve Teknoloji\n24/11/2026\nBurcin Doğruyurt\nKuzey Kıbrıs projeleri hakkında merak ettiğimiz pek çok konuya açıklık getirdi. Umut Bey'e ilgisinden dolayı teşekkür ediyoruz.\nBölge Hakimliği, Sektör Bilgisi, Araçlar ve Teknoloji\n24/11/2026\nMahmut Dumlu\nUmut Bey'e ilgisi ve profesyonel yaklaşımı için teşekkür ederim.\nBölge Hakimliği, Sektör Bilgisi, Araçlar ve Teknoloji\n24/11/2026\nOğuzhan Yavuz\nEv kiralama sürecinde Orhan Bey tarafından fazlasıyla destek olundu, teşekkür ederiz.\nBölge Hakimliği, Sektör Bilgisi, Araçlar ve Teknoloji\n24/11/2026\nAyşegül Kandemir\nÖzlem Hanım ile kiralama sürecinde tanıştık. Verdiği güven sayesinde hiç pişman olmadım. Süreç boyunca hep yanımızda oldu. Anlaşma aşamasında da tüm her şeyin yasal bir şekilde her iki tarafa (ev sahibi-kiracı) dosyalayarak vermesi de en başta Verdiği güveni perçinledi. Kendisine çok teşekkür ediyorum.\nBölge Hakimliği, Sektör Bilgisi, Araçlar ve Teknoloji\n24/11/2026\nBirkan Kösedağ\nİş yeri kiralama konusunda gösterdikleri ilgi ve alakalarına teşekkür ederiz.\nBölge Hakimliği, Sektör Bilgisi, Araçlar ve Teknoloji\n24/11/2026\nPınar Şenel\nAyşegül hanım gayet ilgili,işinde ciddi,profesyonel ve sorumluluk sahibi.Kendisiyle kısa sürede gayrimenkulümün kiralanması konusunda neticeye ulaştık.Kendisine teşekkür ediyorum.\nBölge Hakimliği, Sektör Bilgisi, Araçlar ve Teknoloji\n24/11/2026\nŞenay Koç\nAysun Yılmaz Hanımefendi ile kiralık d"
+    "yorumSekmesiOrnek": "Toplam Yorum Sayısı\n\n301\n\nGenel Puan Durumu\n\n5.0\n\nDüzenli Bilgilendirme\nProfesyonellik\nGüvenirlik\nİletişim Becerisi\nYapay Zeka Özeti\n\n6 yıllık sektör deneyimiyle hizmet veren RE/MAX Doğuş, müşterileri tarafından profesyonel, çözüm odaklı ve güven veren bir yaklaşımla tanımlanmaktadır. Gayrimenkul alım, satım ve kiralama süreçlerinde danışmanların sağladığı şeffaf iletişim, titiz çalışma ve yasal süreçlere gösterilen özen, müşteri memnuniyetinin temelini oluşturmaktadır. Özellikle karmaşık süreçlerin hızlı ve sorunsuz bir şekilde sonuçlandırılması ile proje bazlı yatırımlarda sunulan bilgilendirici rehberlik, ofisin genel hizmet kalitesine dair öne çıkan ortak görüşlerdir. Müşteriler, süreç boyunca gösterilen ilgi ve sorumluluk bilincini vurgulayarak, ofisin profesyonel yaklaşımından duydukları memnuniyeti ifade etmektedir.\n\n25/11/2026 tarihinde oluşturuldu\n\nMelda Taşyürek\nUmut bey ve ekibine sonsuz teşekkürler. Akasya Acıbadem denilince neden tek bir isim söylüyorlar şimdi çok daha iyi anlıyorum. Başarıları daim olsun.\nBölge Hakimliği, Sektör Bilgisi, Araçlar ve Teknoloji\n28/11/2026\nHaşim Türk\nKızımın Üniversitesi için İstanbula geldik. Ne bir tanıdığımız nede bir kapısını çalacağımız bir yakınımız vardı. Önyargıdan emlakçılara bile zor gidiyordum. Kızım , Umut beyin ilanını gönderdi ve süreç öyle başladı. Şimdi artık İstanbulda güvenebileceğimiz bir yakınımız var. Herkese tavsiye ederim.\nBölge Hakimliği, Sektör Bilgisi, Araçlar ve Teknoloji\n28/11/2026\nÖ******* G*******\nRE/MAX Doğuş Ofisinin sahibi Umut bey'e çok teşekkür ederim. En başından sonuca kadar bizi hiç yalnız bırakmadı. Artık ailemizin bir gayrimenkul danışmanı var. Çok teşekkür ederim.\nBölge Hakimliği, Sektör Bilgisi, Araçlar ve Teknoloji\n28/11/2026\nR******* K*******\nDanışmanımdan aldığım hizmetten memnun kaldım. Örgördükleri süre içinde dairem istediğim rakama kiralandı.\nAraçlar ve Teknoloji, Sektör Bilgisi, Bölge Hakimliği\n25/11/2026\nMünire Cihan\nKuzey Kıbrıs projeleri bize göre çok uzak bir ihtimalken Umut bey bu ihtimali bize çok yakınlaştırdı. Sayesinde çok ama çok iyi bir hamle yaptığımızı düşünüyorum. Kendisine ve eşi Makbule hanıma sevgiler.\nBölge Hakimliği, Sektör Bilgisi, Araçlar ve Teknoloji\n24/11/2026\nOrhan Hakkı\nUmut beyin yönlendirmesi ile harika kiracılarım var artık. Kusursuz süreç için teşekkürler. Yeniden görüşmek üzere.\nBölge Hakimliği, Sektör Bilgisi, Araçlar ve Teknoloji\n24/11/2026\nYakup Tamiş\nUmut Tokkuş bey için tek kelime ile şunu söyleyebilirim ; İşini hakkıyla yapıyor. Kendisine ve ekibine çok teşekkür ederim. Kiralamam sorunsuz bir şekilde sonuçlandı. Kesinlikle tavsiye ederim.\nBölge Hakimliği, Sektör Bilgisi, Araçlar ve Teknoloji\n24/11/2026\nGül Çoktemiz\nRE/MAX Doğuş ofisinden Umut bey ile Akasya Acıbadem de bulunan mülküm vasıtasıyla tanıştık. Kendisine titiz çalışması ve özverili gayretleri için çok teşekkür ederim.\nBölge Hakimliği, Sektör Bilgisi, Araçlar ve Teknoloji\n24/11/2026\nÇiğdem Türk\nUmut bey kesinlikle bu sektörde tanışılması gereken bir emlak danışmanı. En başından beri dediklerini ve söz verdiklerini hep yerine getirdi. Şu an yeni evimizde oturuyorsak Umut beyin gayretleri çok önemliydi. Ailem adına kendisine çok teşekkür ederim.\nBölge Hakimliği, Sektör Bilgisi, Araçlar ve Teknoloji\n24/11/2026\nSevinç Boyut\nUmut Bey'in gayrimenkul sektöründeki tecrübesi konuşmalarından bile anlaşılıyor. Güven veren yaklaşımı için teşekkür ederim.\nBölge Hakimliği, Sektör Bilgisi, Araçlar ve Teknoloji\n24/11/2026\nZeynep Hakyılmaz\nGayrimenkul sektöründe bilgi, tecrübe ve güvenin bir arada olması çok önemli. Umut Bey'in yaklaşımında bu üç özelliği de görmek mümkün. Kendisine ve RE/MAX Doğuş ekibine başarılarının devamını diliyorum.\nBölge Hakimliği, Sektör Bilgisi, Araçlar ve Teknoloji\n24/11/2026\nMeltem Güzelyüz\nKuzey Kıbrıs projeleri konusunda oldukça bilgili ve güven veren bir danışman kendisi. Çok sıkıntılı bir süreci Umut bey ile çok kısa bir sürede olumluya çevirdik. Çok teşekkürler.\nBölge Hakimliği, Sektör Bilgisi, Araçlar ve Teknoloji\n24/11/2026\nBurcin Doğruyurt\nKuzey Kıbrıs projeleri hakkında merak ettiğimiz pek çok konuya açıklık getirdi. Umut Bey'e ilgisinden dolayı teşekkür ediyoruz.\nBölge Hakimliği, Sektör Bilgisi, Araçlar ve Teknoloji\n24/11/2026\nMahmut Dumlu\nUmut Bey'e ilgisi ve profesyonel yaklaşımı için teşekkür ederim.\nBölge Hakimliği, Sektör Bilgisi, Araçlar ve Teknoloji\n24/11/2026\nOğuzhan Yavuz\nEv kiralama sürecinde Orhan Bey tarafından fazlasıyla destek olundu, teşekkür ederiz.\nBölge Hakimliği, Sektör Bilgisi, Araçlar ve"
   }
 }
