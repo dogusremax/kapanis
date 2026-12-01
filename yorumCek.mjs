@@ -4,7 +4,7 @@ import fs from 'fs';
 const OFIS_URL = 'https://remax.com.tr/tr/ofis/detay/dogus';
 const DANISMANLAR = [
   'Umut Tokkuş', 'Ayşegül Alpay', 'Aysun Yılmaz', 'Evşen Özazman', 'Gamze Yetkin',
-  'Gizem Gök', 'İrem Aleyna Tetik', 'Orhan Özazman', 'Özlem Varol'
+  'Gizem Gök', 'İrem Aleyna Tetik', 'İsmet Aydın', 'Orhan Özazman', 'Özlem Varol'
 ];
 
 const debug = { hatalar: [], notlar: [], jsonUrller: [], yorumSekmesiOrnek: '' };
