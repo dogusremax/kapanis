@@ -864,19 +864,37 @@
 
 <script>
 const ADVISORS = [
-  {name:'Ayşegül Alpay', pin:'2824'},
-  {name:'Evşen Özazman', pin:'4657'},
-  {name:'Gamze Yetkin', pin:'3286'},
-  {name:'Gizem Gök', pin:'2679'},
-  {name:'İrem Aleyna Tetik', pin:'9935'},
-  {name:'İsmet Aydın', pin:'6411'},
-  {name:'Aysun&Orhan Team', duo:true, pin:'7912'},
-  {name:'Umut Tokkuş', pin:'1520'},
-  {name:'Özlem Varol', pin:'2535'},
+  {name:'Ayşegül Alpay'},
+  {name:'Evşen Özazman'},
+  {name:'Gamze Yetkin'},
+  {name:'Gizem Gök'},
+  {name:'İrem Aleyna Tetik'},
+  {name:'İsmet Aydın'},
+  {name:'Aysun&Orhan Team', duo:true},
+  {name:'Umut Tokkuş'},
+  {name:'Özlem Varol'},
 ];
 const ADVISOR_NAMES = ADVISORS.map(a=>a.name);
 const BROKER_NAME = 'Umut Tokkuş';
-const ADMIN_PASS = '784512';
+// PIN'ler ve yönetici şifresi artık sayfada tutulmaz: giriş sunucuda doğrulanır (13.11.2026)
+async function girisSunucu(pin){
+  const r = await fetch(APPS_SCRIPT_URL + '?action=girisDogrula&uygulama=kapanis&pin=' + encodeURIComponent(pin), { redirect:'follow' });
+  return r.json();
+}
+function oturumPin(){ return (typeof currentUser!=='undefined' && currentUser && currentUser.pin) || ''; }
+function girisHataMetni(j){ return (j && j.error==='kilit') ? 'Çok fazla hatalı deneme. 15 dakika sonra tekrar dene.' : 'PIN kodu hatalı, tekrar dene'; }
+// Sunucuya giden yazma isteklerine (silme, fatura, RT işareti) giriş PIN'ini ekler
+(function(){
+  const _f = window.fetch.bind(window);
+  window.fetch = function(url, opt){
+    try{
+      if(typeof APPS_SCRIPT_URL!=='undefined' && String(url).indexOf(APPS_SCRIPT_URL)===0 && opt && opt.body instanceof URLSearchParams && !opt.body.has('pin')){
+        const p = oturumPin(); if(p) opt.body.append('pin', p);
+      }
+    }catch(e){}
+    return _f(url, opt);
+  };
+})();
 const STORAGE_KEY = 'kapanis_records_v2';
 
 // Bazı danışmanlar Sheets'te farklı/ayrı isimlerle yazılmış olabilir.
@@ -1382,7 +1400,7 @@ async function saveToSheets(rec, ops){
   _recFetchTime = 0;   // önbelleği geçersiz kıl
   try{
     // ilk=1: formdan girilen YENİ kapanış → sunucu eksik bilgi / imza kontrolü yapar (düzenlemeler muaf)
-    const body = 'action=saveRecord' + (ops && ops.ilk ? '&ilk=1' : '') + '&record=' + encodeURIComponent(JSON.stringify(rec));
+    const body = 'action=saveRecord' + (ops && ops.ilk ? '&ilk=1' : '') + '&pin=' + encodeURIComponent(oturumPin()) + '&record=' + encodeURIComponent(JSON.stringify(rec));
     const r = await fetch(APPS_SCRIPT_URL, {
       method: 'POST',
       headers: {'Content-Type': 'application/x-www-form-urlencoded'},
@@ -1422,7 +1440,7 @@ async function loadFromSheets(){
     const timer = setTimeout(()=>ctrl.abort(), 20000);   // telefonda Apps Script uyanması 8 sn'yi aşabiliyor
     // Sunucu 20.10.2026'dan beri listeyi PIN'siz vermiyor: giriş yapanın PIN'i (yönetici girişinde yönetici şifresi) gider
     const u = (typeof currentUser!=='undefined' && currentUser) || {};
-    const pin = u.type==='admin' ? ADMIN_PASS : ((ADVISORS.find(a=>a.name===u.name)||{}).pin || '');
+    const pin = oturumPin();
     const resp = await fetch(APPS_SCRIPT_URL + '?action=getRecords&pin=' + encodeURIComponent(pin), { redirect: 'follow', signal: ctrl.signal });
     clearTimeout(timer);
     const text = await resp.text();
@@ -2013,34 +2031,43 @@ function selectAdvisor(el,name){
   selectedAdvisor=name;
 }
 
-function loginAdvisor(){
+async function loginAdvisor(){
   const sel=document.getElementById('advisor-select');
   if(sel) selectedAdvisor=sel.value;
   if(!selectedAdvisor){alert('Lütfen adınızı seçin');return}
   const pinInput = document.getElementById('advisor-pin');
-  if(pinInput){
-    const enteredPin = pinInput.value;
-    const advisor = ADVISORS.find(a=>a.name===selectedAdvisor);
-    const err=document.getElementById('pin-error');
-    if(!enteredPin){ if(err) err.textContent='PIN kodunu gir'; pinInput.focus(); return; }
-    if(advisor && advisor.pin !== enteredPin){
-      if(err) err.textContent='PIN kodu hatalı, tekrar dene';
-      pinInput.classList.remove('pin-shake'); void pinInput.offsetWidth; pinInput.classList.add('pin-shake');
-      pinInput.value=''; pinInput.focus(); return;
-    }
+  const err=document.getElementById('pin-error');
+  const enteredPin = pinInput ? pinInput.value : '';
+  if(!enteredPin){ if(err) err.textContent='PIN kodunu gir'; if(pinInput) pinInput.focus(); return; }
+  if(loginAdvisor._bekliyor) return;
+  loginAdvisor._bekliyor = true;
+  if(err) err.textContent='Kontrol ediliyor…';
+  let j=null;
+  try{ j = await girisSunucu(enteredPin); }
+  catch(e){ if(err) err.textContent='Sunucuya ulaşılamadı, tekrar dene'; loginAdvisor._bekliyor=false; return; }
+  loginAdvisor._bekliyor = false;
+  if(!j || !j.ok || canonAdvisor(j.ad)!==selectedAdvisor){
+    if(err) err.textContent=girisHataMetni(j);
+    if(pinInput){ pinInput.classList.remove('pin-shake'); void pinInput.offsetWidth; pinInput.classList.add('pin-shake'); pinInput.value=''; pinInput.focus(); }
+    return;
   }
-  currentUser={type:'advisor',name:selectedAdvisor};
+  if(err) err.textContent='';
+  currentUser={type:'advisor',name:selectedAdvisor,pin:enteredPin};
   try{ localStorage.setItem('kapanis_user', JSON.stringify(currentUser)); }catch(e){ console.warn('Sessiz hata:', e); }
   showScreen('s-form');
   document.getElementById('form-user-label').innerHTML=avatarHTML(selectedAdvisor,24,9)+`<span>${selectedAdvisor}</span>`;
   resetForm(); document.getElementById('success-msg').style.display='none';
 }
 
-function loginAdmin(){
+async function loginAdmin(){
   const el=document.getElementById('admin-pass');
   if(!el)return;
-  if(el.value!==ADMIN_PASS){alert('Şifre hatalı');return}
-  currentUser={type:'admin'};
+  const sifre=el.value;
+  if(!sifre){alert('Şifre gir');return}
+  let j=null;
+  try{ j = await girisSunucu(sifre); }catch(e){ alert('Sunucuya ulaşılamadı, tekrar dene'); return; }
+  if(!j || !j.ok || !j.admin){ alert(j && j.error==='kilit' ? 'Çok fazla hatalı deneme. 15 dakika sonra tekrar dene.' : 'Şifre hatalı'); return; }
+  currentUser={type:'admin',pin:sifre};
   try{ localStorage.setItem('kapanis_user', JSON.stringify(currentUser)); }catch(e){ console.warn('Sessiz hata:', e); }
   try{
     showScreen('s-dash');
@@ -4954,14 +4981,16 @@ if('serviceWorker' in navigator){
     var saved = localStorage.getItem('kapanis_user');
     if(!saved) return;
     var u = JSON.parse(saved);
+    // Eski (PIN'siz) oturumlar bir kez yeniden giriş ister
+    if(!u.pin){ localStorage.removeItem('kapanis_user'); return; }
     if(u.type==='admin'){
-      currentUser={type:'admin'};
+      currentUser={type:'admin',pin:u.pin};
       showScreen('s-dash');
       var cached=loadRecords();
       if(cached.length){ _recordsCache=cached; renderDashboard(cached); }
       renderDashboard();
     } else if(u.type==='advisor' && u.name){
-      currentUser={type:'advisor',name:u.name};
+      currentUser={type:'advisor',name:u.name,pin:u.pin};
       selectedAdvisor=u.name;
       showScreen('s-form');
       document.getElementById('form-user-label').innerHTML=avatarHTML(u.name,24,9)+'<span>'+u.name+'</span>';
