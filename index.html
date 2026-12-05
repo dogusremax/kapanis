@@ -3060,6 +3060,8 @@ async function submitForm(){
   }
   // danışmana WhatsApp tebriği
   waBildir('kapanisBildir',{id:rec.id});
+  // Portföy Dosyası'ndan açıldıysa (Umut, 5 Ara 2026) dosyaya haber ver: dosya kapanır, kapanış numarası bağlanır
+  if(window.__PD && window.__PD.dosya){ try{ (window.opener||window.parent).postMessage({tip:'pdKapanis', dosya:window.__PD.dosya, id:String(rec.id), tur:rec.type}, 'https://dogusportal.com'); }catch(e){} }
 
   /* ===== ORTAĞIN KAYDINI OTOMATİK OLUŞTUR =====
      Ortak ikinci kez form doldurmaz. HB zaten ikiye bölünmüş olarak kaydedilir,
@@ -4997,6 +4999,40 @@ if('serviceWorker' in navigator){
       resetForm(); document.getElementById('success-msg').style.display='none';
     }
   }catch(e){ console.warn('Sessiz hata:', e); }
+})();
+
+/* PORTFÖY DOSYASI BAĞLANTISI (Umut, 5 Ara 2026: "oraya bağla, tıklayınca orayı açsın")
+   dogusportal.com/portfoy-dosyasi.html → "Portföyü kapat · Satıldı/Kiralandı" bu formu ?pd=1#<veri> ile açar.
+   Veri: {dosya, tur, tutar, sahip, sahipTel, pin}. PIN adres çubuğundan hemen silinir. Formun kuralları aynen geçerli;
+   yalnız ilgili alanlar önceden dolar. Kayıt bitince Portföy Dosyası'na haber gider (yukarıda, saveToSheets sonrası). */
+(async function pdBaglanti(){
+  try{
+    if(new URLSearchParams(location.search).get('pd')!=='1') return;
+    let v={}; try{ v=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1))))); }catch(e){}
+    history.replaceState(null,'',location.pathname+'?pd=1');
+    if(!v.dosya) return;
+    window.__PD={dosya:v.dosya};
+    if(v.pin && !(currentUser && currentUser.type==='advisor' && currentUser.name===BROKER_NAME)){
+      const j=await girisSunucu(v.pin).catch(()=>null);
+      if(j && j.ok){
+        currentUser={type:'advisor',name:canonAdvisor(j.ad||BROKER_NAME),pin:v.pin}; selectedAdvisor=currentUser.name;
+        try{ localStorage.setItem('kapanis_user', JSON.stringify(currentUser)); }catch(e){}
+        showScreen('s-form');
+        document.getElementById('form-user-label').innerHTML=avatarHTML(currentUser.name,24,9)+'<span>'+currentUser.name+'</span>';
+        resetForm(); document.getElementById('success-msg').style.display='none';
+      }
+    }
+    if(!(currentUser && currentUser.type==='advisor')) return;
+    if(v.tur==='Kiralık'||v.tur==='Satılık') setType(v.tur);
+    const koy=(id,val)=>{ const el=document.getElementById(id); if(!el||val==null||val==='') return; el.value=val; el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); };
+    koy('f-amount', v.tutar ? Number(String(v.tutar).replace(/\D/g,'')).toLocaleString('tr-TR') : '');
+    koy('f-owner-name', v.sahip); koy('f-owner-phone', v.sahipTel);
+    koy('f-notes', 'Portföy Dosyası ' + v.dosya);
+    const ust=document.getElementById('form-user-label');
+    if(ust && !document.getElementById('pd-serit')){ const s=document.createElement('div'); s.id='pd-serit';
+      s.style.cssText='margin:10px 16px 0;padding:10px 14px;border-radius:10px;background:#15171b;color:#fff;font-size:13px';
+      s.textContent='Portföy Dosyası '+v.dosya+' · '+(v.tur||'')+' kapanışı. Kaydedince dosya kendiliğinden kapanır.'; ust.closest('.screen').insertBefore(s, ust.closest('.screen').children[1]||null); }
+  }catch(e){ console.warn('pdBaglanti', e); }
 })();
 </script>
 <!-- KAYIT DETAY PANELİ (sağdan açılır) -->
