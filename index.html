@@ -5742,6 +5742,14 @@ async function bildirimCikis(){
   if(tok) bldPost('pushAyril',{token:tok}).catch(()=>{});
 }
 try{ bildirimHazirla(); }catch(e){}
+
+/* DOĞUŞ CEP ORTAK TEMA (Umut, 12 Ara 2026): Cep içinde açılınca renk, yazı tipi ve form alanları Cep'le aynı olur. Belge/çıktı alanları etkilenmez. */
+function cepTemaUygula(){
+  if (document.documentElement.classList.contains('cep-tema')) return;
+  document.documentElement.classList.add('cep-tema');
+  ['https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap','https://dogusportal.com/cep/tema.css?v=2'].forEach(function(h){ var l=document.createElement('link'); l.rel='stylesheet'; l.href=h; document.head.appendChild(l); });
+}
+window.addEventListener('message', function(e){ if (e.origin === 'https://dogusportal.com' && e.data && e.data.cepTema) cepTemaUygula(); });
 </script>
 
 </body>
