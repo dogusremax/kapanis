@@ -5001,6 +5001,34 @@ if('serviceWorker' in navigator){
   }catch(e){ console.warn('Sessiz hata:', e); }
 })();
 
+/* DOĞUŞ CEP (Umut, 12 Ara 2026: "danışman bir kere şifresi ile girsin, uygulama içinde tekrar gerek kalmasın")
+   dogusportal.com/cep bu formu kendi içinde açar ve giriş PIN'ini postMessage ile yollar; PIN yine sunucuda doğrulanır. */
+window.addEventListener('message', async function(e){
+  try{
+    if(e.origin!=='https://dogusportal.com' || !e.data || !e.data.cepGiris) return;
+    const pin=String(e.data.cepGiris.pin||'');
+    if(!pin || (currentUser && currentUser.pin===pin) || window.__cepGiris) { if(e.source) e.source.postMessage({cepTamam:1},e.origin); return; }
+    window.__cepGiris=1;
+    const j=await girisSunucu(pin).catch(()=>null);
+    window.__cepGiris=0;
+    if(!j || !j.ok) return;
+    if(j.admin){
+      currentUser={type:'admin',pin:pin};
+      try{ localStorage.setItem('kapanis_user', JSON.stringify(currentUser)); }catch(x){}
+      showScreen('s-dash');
+      const cached=loadRecords(); if(cached.length){ _recordsCache=cached; renderDashboard(cached); }
+      renderDashboard();
+    } else {
+      currentUser={type:'advisor',name:canonAdvisor(j.ad),pin:pin}; selectedAdvisor=currentUser.name;
+      try{ localStorage.setItem('kapanis_user', JSON.stringify(currentUser)); }catch(x){}
+      showScreen('s-form');
+      document.getElementById('form-user-label').innerHTML=avatarHTML(currentUser.name,24,9)+'<span>'+currentUser.name+'</span>';
+      resetForm(); document.getElementById('success-msg').style.display='none';
+    }
+    if(e.source) e.source.postMessage({cepTamam:1},e.origin);
+  }catch(x){ console.warn('Sessiz hata:', x); }
+});
+
 /* PORTFÖY DOSYASI BAĞLANTISI (Umut, 5 Ara 2026: "oraya bağla, tıklayınca orayı açsın")
    dogusportal.com/portfoy-dosyasi.html → "Portföyü kapat · Satıldı/Kiralandı" bu formu ?pd=1#<veri> ile açar.
    Veri: {dosya, tur, tutar, sahip, sahipTel, pin}. PIN adres çubuğundan hemen silinir. Formun kuralları aynen geçerli;
