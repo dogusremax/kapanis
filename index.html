@@ -1181,6 +1181,7 @@ const KF_EKIP=[
 const KF_OFIS_TEL=["2163151515","8502222222"];
 const KF_OFIS_ALAN=["remaxdogus.com.tr","remax.com.tr","remaxdogus.com","dogusportal.com","umtgroup.com.tr"];
 const KF_SAHTE_ALAN=["example.com","example.org","test.com","ornek.com","deneme.com","mail.com.tr","email.com","abc.com","xxx.com","asd.com","domain.com","site.com","yok.com"];
+const KF_GECICI_ALAN=["mailinator.com","yopmail.com","yopmail.fr","10minutemail.com","10minutemail.net","temp-mail.org","tempmail.com","tempmail.net","tempmailo.com","tmpmail.org","guerrillamail.com","guerrillamail.net","sharklasers.com","grr.la","trashmail.com","getnada.com","nada.email","dispostable.com","maildrop.cc","throwawaymail.com","fakeinbox.com","mohmal.com","emailondeck.com","mintemail.com","burnermail.io","mailnesia.com","spamgourmet.com","emailfake.com","moakt.com","tempr.email","discard.email","mail.tm","inboxkitten.com","minuteinbox.com","fakemail.net","mytemp.email","tmail.ws"];
 const KF_YAZIM={"gmial.com":"gmail.com","gmal.com":"gmail.com","gmai.com":"gmail.com","gamil.com":"gmail.com","gnail.com":"gmail.com","gmail.co":"gmail.com","gmail.con":"gmail.com","gmail.cm":"gmail.com","gmail.om":"gmail.com","gmail.com.tr":"gmail.com","gmaill.com":"gmail.com","hotmial.com":"hotmail.com","hotmai.com":"hotmail.com","hotmail.co":"hotmail.com","hotmal.com":"hotmail.com","homail.com":"hotmail.com","hotmail.con":"hotmail.com","yaho.com":"yahoo.com","yahooo.com":"yahoo.com","yahoo.con":"yahoo.com","outlok.com":"outlook.com","outlook.con":"outlook.com","iclud.com":"icloud.com","icloud.co":"icloud.com","icloud.con":"icloud.com"};
 const KF_SAHTE_YEREL=/^(test|deneme|ornek|örnek|example|sample|asd+|asdf+|asdasd|qwe+|qwerty|xxx+|abc|aaa+|yok|mail|email|e-?posta|noreply|no-?reply|bos|boş|none|null|musteri|müşteri|isim|ad|adsoyad|bilgi|kimse|yoktur|1+|123+|1234+|12345+|123456+)$/i;
 function kfKatla(s){return String(s||"").replace(/İ/g,"i").replace(/I/g,"ı").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i");}
@@ -1236,6 +1237,7 @@ function kfMailHata(v){
   const [yerel,alan]=s.split("@");
   if(KF_OFIS_ALAN.some(a=>alan===a||alan.endsWith("."+a)))return "ofis / danışman e-postası yazılmış, müşterinin kendi e-postasını yazın";
   if(KF_YAZIM[alan])return "e-posta yazım hatası: @"+alan+" değil @"+KF_YAZIM[alan]+" olmalı";
+  if(KF_GECICI_ALAN.includes(alan))return "geçici (tek kullanımlık) e-posta yazılmış, kalıcı e-posta adresini yazın";
   if(KF_SAHTE_ALAN.includes(alan)||KF_SAHTE_YEREL.test(yerel)||/^(.)\1+$/.test(yerel))return "e-posta uydurma görünüyor (müşterinin gerçek e-postasını yazın)";
   if(alan==="gmail.com"&&yerel.replace(/\./g,"").length<6)return "gmail adresi en az 6 harf olur, e-posta hatalı";
   return "";
