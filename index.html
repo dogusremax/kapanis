@@ -613,16 +613,20 @@
       <div class="form-section-title">👤 Müşteri Bilgileri</div>
       <div id="ortak-musteri-not" style="display:none;font-size:12px;color:#1A56A0;background:#EEF4FF;border:1px solid #C7D9FF;border-radius:8px;padding:9px 11px;margin-bottom:12px;line-height:1.5">👥 <b>İki tarafın bilgileri de zorunlu:</b> paylaşımlı kapanışta ve karşı taraf başka firmadan gelse bile mülk sahibi ve alıcı/kiracının adı soyadı, T.C. kimlik no ve telefonu girilmeden kapanış kaydedilemez. E-posta yalnız senin temsil ettiğin taraf için zorunlu.</div>
       <div id="wrap-mulk-sahibi">
-      <div class="field"><label>Mülk Sahibi Adı</label><input type="text" id="f-owner-name" placeholder="Ad Soyad" oninput="capitalizeWords(this)"></div>
-      <div class="field"><label>T.C. Kimlik No</label><input type="text" id="f-owner-tc" placeholder="11 haneli" inputmode="numeric" maxlength="11" oninput="formatTC(this)"></div>
+      <div class="field"><label>Mülk Sahibi Şahıs mı, Şirket mi?</label><select id="f-owner-tur" onchange="musteriTurDegisti('owner')"><option value="sahis">Şahıs (T.C. Kimlik No)</option><option value="sirket">Şirket (Vergi No)</option></select></div>
+      <div class="field"><label id="lbl-owner-name">Mülk Sahibi Adı</label><input type="text" id="f-owner-name" placeholder="Ad Soyad" oninput="capitalizeWords(this)"></div>
+      <div class="field"><label id="lbl-owner-tc">T.C. Kimlik No</label><input type="text" id="f-owner-tc" placeholder="11 haneli" inputmode="numeric" maxlength="11" oninput="formatTC(this)"></div>
+      <div class="field" id="wrap-owner-vd" style="display:none"><label>Vergi Dairesi</label><input type="text" id="f-owner-vd" placeholder="Örn. Kozyatağı" oninput="capitalizeWords(this)"></div>
       <div class="field-row">
         <div class="field"><label>Telefon</label><input type="text" id="f-owner-phone" placeholder="0 (5XX) XXX XX XX · yurt dışı: +49…" oninput="formatPhone(this)" maxlength="20" inputmode="tel"></div>
         <div class="field"><label>E-posta</label><input type="text" id="f-owner-email" placeholder="ornek@mail.com" inputmode="email" oninput="validateEmail(this)"></div>
       </div>
       </div>
       <div id="wrap-alici-kiraci">
-      <div class="field"><label>Alıcı / Kiracı Adı</label><input type="text" id="f-buyer-name" placeholder="Ad Soyad" oninput="capitalizeWords(this)"></div>
-      <div class="field"><label>T.C. Kimlik No</label><input type="text" id="f-buyer-tc" placeholder="11 haneli" inputmode="numeric" maxlength="11" oninput="formatTC(this)"></div>
+      <div class="field"><label>Alıcı / Kiracı Şahıs mı, Şirket mi?</label><select id="f-buyer-tur" onchange="musteriTurDegisti('buyer')"><option value="sahis">Şahıs (T.C. Kimlik No)</option><option value="sirket">Şirket (Vergi No)</option></select></div>
+      <div class="field"><label id="lbl-buyer-name">Alıcı / Kiracı Adı</label><input type="text" id="f-buyer-name" placeholder="Ad Soyad" oninput="capitalizeWords(this)"></div>
+      <div class="field"><label id="lbl-buyer-tc">T.C. Kimlik No</label><input type="text" id="f-buyer-tc" placeholder="11 haneli" inputmode="numeric" maxlength="11" oninput="formatTC(this)"></div>
+      <div class="field" id="wrap-buyer-vd" style="display:none"><label>Vergi Dairesi</label><input type="text" id="f-buyer-vd" placeholder="Örn. Kozyatağı" oninput="capitalizeWords(this)"></div>
       <div class="field-row">
         <div class="field"><label>Telefon</label><input type="text" id="f-buyer-phone" placeholder="0 (5XX) XXX XX XX · yurt dışı: +49…" oninput="formatPhone(this)" maxlength="20" inputmode="tel"></div>
         <div class="field"><label>E-posta</label><input type="text" id="f-buyer-email" placeholder="ornek@mail.com" inputmode="email" oninput="validateEmail(this)"></div>
@@ -1143,12 +1147,43 @@ function formatTC(el){
   if(digits.length > 11) digits = digits.slice(0,11);
   el.value = digits;
   if(digits.length === 0){ el.style.borderColor = ''; return; }
+  if(el.dataset.vergi === '1'){ el.style.borderColor = vergiNoGecerli(digits) ? 'var(--green)' : '#EF4444'; return; }
   if(digits.length === 11){
     el.style.borderColor = isValidTC(digits) ? 'var(--green)' : '#EF4444';
   } else {
     el.style.borderColor = '#EF4444';
   }
 }
+
+/* ŞİRKET / ŞAHIS (Umut, 18.12.2026: "şirket üzerine mi şahıs mı seçeneği olsun; şahıs seçerse aynen devam,
+   şirket seçerse şirket bilgileri, vergi dairesi, vergi numarası"). Şirkette ad alanı = şirket unvanı,
+   T.C. alanı = vergi no (10 hane; şahıs şirketinde vergi no T.C. no'dur, 11 hane de kabul). Kayıtta
+   ownerTur/buyerTur = 'sirket' ve ownerVd/buyerVd = vergi dairesi; eski kayıtlar şahıs sayılır. */
+function vergiNoGecerli(v){
+  const d = String(v||'').replace(/\D/g,'');
+  if(d.length === 10) return kfVknGecerli(d) && !/^(\d)\1{9}$/.test(d) && d !== '1234567890';
+  return d.length === 11 && isValidTC(d);
+}
+function musteriTurSirketMi(t){ return (document.getElementById('f-'+t+'-tur')||{}).value === 'sirket'; }
+/* pre: 'f-' (yeni kapanış) ya da 'edit-' (düzenleme); t: 'owner' / 'buyer' */
+function musteriTurUygula(pre, t, sirket){
+  const ad = t==='owner' ? 'Mülk Sahibi' : 'Alıcı / Kiracı';
+  const yeni = pre === 'f-';
+  const lName = document.getElementById(yeni ? 'lbl-'+t+'-name' : 'edit-lbl-'+t+'Name');
+  const lTc = document.getElementById(yeni ? 'lbl-'+t+'-tc' : 'edit-lbl-'+t+'Tc');
+  const iName = document.getElementById(yeni ? 'f-'+t+'-name' : 'edit-'+t+'Name');
+  const iTc = document.getElementById(yeni ? 'f-'+t+'-tc' : 'edit-'+t+'Tc');
+  const wVd = document.getElementById(yeni ? 'wrap-'+t+'-vd' : 'edit-wrap-'+t+'Vd');
+  if(lName) lName.textContent = sirket ? (yeni ? ad+' Şirket Unvanı' : 'Şirket Unvanı') : (yeni ? ad+' Adı' : 'Ad Soyad');
+  if(iName) iName.placeholder = sirket ? 'Örn. Örnek İnşaat Ltd. Şti.' : 'Ad Soyad';
+  if(lTc) lTc.textContent = sirket ? 'Vergi No' : 'T.C. Kimlik No';
+  if(iTc){ iTc.placeholder = sirket ? '10 haneli vergi no' : '11 haneli';
+    if(sirket) iTc.dataset.vergi = '1'; else delete iTc.dataset.vergi;
+    const h = iTc.parentNode && iTc.parentNode.querySelector('.kf-uyari'); if(h) h.remove();
+    formatTC(iTc); }
+  if(wVd) wVd.style.display = sirket ? '' : 'none';
+}
+function musteriTurDegisti(t){ musteriTurUygula('f-', t, musteriTurSirketMi(t)); }
 
 /* T.C. Kimlik No algoritma doğrulaması (resmi checksum kuralı) */
 function isValidTC(tc){
@@ -1279,7 +1314,7 @@ function kfKontrol(kisiler,sec){
 }
 
 /* Alan altında canlı uyarı (yazarken değil, alandan çıkınca) */
-const KF_BICIM_RX=/geçersiz \(son iki|11 hane olmalı|11 hane \(vergi|0 ile başlamaz|biçimi hatalı/;
+const KF_BICIM_RX=/geçersiz \(son iki|11 hane olmalı|11 hane \(vergi|0 ile başlamaz|biçimi hatalı|vergi no hatalı/;
 function kfAlanUyar(el,mesaj){
   if(!el)return;let h=el.parentNode.querySelector('.kf-uyari');
   if(!mesaj){if(h)h.remove();return;}
@@ -1290,7 +1325,7 @@ function kfCanliBagla(){
   [['owner','f-owner-name'],['buyer','f-buyer-name']].forEach(([t,isimId])=>{
     const isim=()=>(document.getElementById(isimId)||{}).value||'';
     const tc=document.getElementById('f-'+t+'-tc'),tel=document.getElementById('f-'+t+'-phone'),ml=document.getElementById('f-'+t+'-email');
-    if(tc)tc.addEventListener('blur',()=>kfAlanUyar(tc,kfTcHata(tc.value)));
+    if(tc)tc.addEventListener('blur',()=>kfAlanUyar(tc,kfTcHata(tc.value,tc.dataset.vergi==='1'?{vergi:1}:undefined)));
     if(tel)tel.addEventListener('blur',()=>kfAlanUyar(tel,kfTelHata(tel.value,isim())));
     if(ml)ml.addEventListener('blur',()=>kfAlanUyar(ml,kfMailHata(ml.value)));
   });
@@ -2716,8 +2751,9 @@ function faturaOnayDevam(){
 }
 
 function resetForm(){
-  ['f-date','f-amount','f-hb-owner','f-hb-buyer','f-address','f-deposit','f-owner-name','f-owner-tc','f-owner-phone','f-owner-email','f-buyer-name','f-buyer-tc','f-buyer-phone','f-buyer-email','f-notes','f-tahliye-tarih','f-kira-bas','f-ilce','f-mahalle','f-sokak','f-blok','f-daire'].forEach(id=>{const el=document.getElementById(id);if(el){el.value='';el.style.borderColor=''}});document.querySelectorAll('.kf-uyari').forEach(x=>x.remove());
+  ['f-date','f-amount','f-hb-owner','f-hb-buyer','f-address','f-deposit','f-owner-name','f-owner-tc','f-owner-phone','f-owner-email','f-buyer-name','f-buyer-tc','f-buyer-phone','f-buyer-email','f-owner-vd','f-buyer-vd','f-notes','f-tahliye-tarih','f-kira-bas','f-ilce','f-mahalle','f-sokak','f-blok','f-daire'].forEach(id=>{const el=document.getElementById(id);if(el){el.value='';el.style.borderColor=''}});document.querySelectorAll('.kf-uyari').forEach(x=>x.remove());
   document.getElementById('f-date').value=new Date().toISOString().split('T')[0];
+  ['owner','buyer'].forEach(t=>{ const s=document.getElementById('f-'+t+'-tur'); if(s){ s.value='sahis'; musteriTurDegisti(t); } });
   document.getElementById('f-ref-shared').value=''; { const _sd=document.getElementById('f-ref-side'); if(_sd) _sd.value=''; const _sw=document.getElementById('f-ref-side-wrap'); if(_sw) _sw.style.display='none'; } document.getElementById('f-taraf').value=''; document.getElementById('f-ref').value=''; document.getElementById('f-ref-partner-wrap').style.display='none';
   { const t=document.getElementById('f-ref-type'); if(t) t.value=''; const fw=document.getElementById('f-ref-firm'); if(fw) fw.value=''; const tw=document.getElementById('f-ref-type-wrap'); if(tw) tw.style.display='none'; const ftw=document.getElementById('f-ref-firm-wrap'); if(ftw) ftw.style.display='none'; }
   document.getElementById('f-review').value='Hayır';
@@ -2803,12 +2839,17 @@ async function submitForm(){
   // (paylaşımlı kapanış ve karşı tarafı başka firmanın getirdiği müşteri dahil).
   // E-posta yalnız temsil edilen taraf(lar) için zorunlu ("e-posta önemsiz").
   const _ikiTaraf = ortakIkiTarafZorunluMu();
-  if(!ownerName) errors.push('• Mülk sahibi adı soyadı');
-  if(!ownerTc) errors.push('• Mülk sahibi T.C. kimlik no');
+  const ownerSirket = musteriTurSirketMi('owner'), buyerSirket = musteriTurSirketMi('buyer');
+  const ownerVd = (document.getElementById('f-owner-vd')||{value:''}).value.trim();
+  const buyerVd = (document.getElementById('f-buyer-vd')||{value:''}).value.trim();
+  if(!ownerName) errors.push(ownerSirket ? '• Mülk sahibi şirket unvanı' : '• Mülk sahibi adı soyadı');
+  if(!ownerTc) errors.push(ownerSirket ? '• Mülk sahibi şirketin vergi no' : '• Mülk sahibi T.C. kimlik no');
+  if(ownerSirket && !ownerVd) errors.push('• Mülk sahibi şirketin vergi dairesi');
   if(!ownerPhone) errors.push('• Mülk sahibi telefonu');
   if((taraf==='mulk-sahibi' || taraf==='her-ikisi' || _ikiTaraf) && !ownerEmail) errors.push('• Mülk sahibi e-postası');
-  if(!buyerName) errors.push('• Alıcı / kiracı adı soyadı');
-  if(!buyerTc) errors.push('• Alıcı / kiracı T.C. kimlik no');
+  if(!buyerName) errors.push(buyerSirket ? '• Alıcı / kiracı şirket unvanı' : '• Alıcı / kiracı adı soyadı');
+  if(!buyerTc) errors.push(buyerSirket ? '• Alıcı / kiracı şirketin vergi no' : '• Alıcı / kiracı T.C. kimlik no');
+  if(buyerSirket && !buyerVd) errors.push('• Alıcı / kiracı şirketin vergi dairesi');
   if(!buyerPhone) errors.push('• Alıcı / kiracı telefonu');
   if((taraf==='alici-kiraci' || taraf==='her-ikisi' || _ikiTaraf) && !buyerEmail) errors.push('• Alıcı / kiracı e-postası');
 
@@ -2820,11 +2861,12 @@ async function submitForm(){
   if(buyerPhone && !telGecerliMi(buyerPhone)) errors.push('• Alıcı telefonu geçersiz format (0 (5XX) XXX XX XX veya yurt dışı için +ülke kodu)');
   if(ownerEmail && !emailRegex.test(ownerEmail)) errors.push('• Mülk sahibi e-postası geçersiz format');
   if(buyerEmail && !emailRegex.test(buyerEmail)) errors.push('• Alıcı e-postası geçersiz format');
-  if(ownerTc && !isValidTC(ownerTc)) errors.push('• Mülk sahibi T.C. kimlik no geçersiz (11 haneli ve doğru olmalı)');
-  if(buyerTc && !isValidTC(buyerTc)) errors.push('• Alıcı / kiracı T.C. kimlik no geçersiz (11 haneli ve doğru olmalı)');
+  const _vnHata = 'geçersiz (şirket vergi no 10 haneli; şahıs şirketinde 11 haneli T.C. no)';
+  if(ownerTc && (ownerSirket ? !vergiNoGecerli(ownerTc) : !isValidTC(ownerTc))) errors.push(ownerSirket ? '• Mülk sahibi vergi no '+_vnHata : '• Mülk sahibi T.C. kimlik no geçersiz (11 haneli ve doğru olmalı)');
+  if(buyerTc && (buyerSirket ? !vergiNoGecerli(buyerTc) : !isValidTC(buyerTc))) errors.push(buyerSirket ? '• Alıcı / kiracı vergi no '+_vnHata : '• Alıcı / kiracı T.C. kimlik no geçersiz (11 haneli ve doğru olmalı)');
   // Kimlik filtresi (28.11.2026): uydurma TC / telefon / e-posta, ofisin ve danışmanların kendi bilgileri girilemez
-  kfKontrol([{rol:'Mülk sahibi',isim:ownerName,tc:ownerTc,tel:ownerPhone,mail:ownerEmail},
-             {rol:'Alıcı / kiracı',isim:buyerName,tc:buyerTc,tel:buyerPhone,mail:buyerEmail}])
+  kfKontrol([{rol:'Mülk sahibi',isim:ownerName,tc:ownerTc,tel:ownerPhone,mail:ownerEmail,tcSec:ownerSirket?{vergi:1}:undefined},
+             {rol:'Alıcı / kiracı',isim:buyerName,tc:buyerTc,tel:buyerPhone,mail:buyerEmail,tcSec:buyerSirket?{vergi:1}:undefined}])
     .filter(x=>!KF_BICIM_RX.test(x)).forEach(x=>errors.push('• '+x));   // biçim hataları yukarıda zaten yazıldı
 
   if(errors.length > 0){
@@ -3023,11 +3065,15 @@ async function submitForm(){
     ownerTc:document.getElementById('f-owner-tc').value,
     ownerPhone:document.getElementById('f-owner-phone').value.trim(),
     ownerEmail:document.getElementById('f-owner-email').value,
+    ownerTur:musteriTurSirketMi('owner') ? 'sirket' : 'sahis',
+    ownerVd:musteriTurSirketMi('owner') ? document.getElementById('f-owner-vd').value.trim() : '',
 
     buyerName:document.getElementById('f-buyer-name').value,
     buyerTc:document.getElementById('f-buyer-tc').value,
     buyerPhone:document.getElementById('f-buyer-phone').value.trim(),
     buyerEmail:document.getElementById('f-buyer-email').value,
+    buyerTur:musteriTurSirketMi('buyer') ? 'sirket' : 'sahis',
+    buyerVd:musteriTurSirketMi('buyer') ? document.getElementById('f-buyer-vd').value.trim() : '',
 
     notes:(function(){
       let _n = document.getElementById('f-notes').value || '';
@@ -3708,14 +3754,12 @@ async function showRecordDetail(id){
       ${dekontRow}
       ${mkFaturaRow}
       <div style="margin-top:16px;font-weight:600;font-size:13px;color:var(--text2);margin-bottom:2px">👤 Mülk Sahibi</div>
-      ${row('Ad Soyad', r.ownerName)}
-      ${row('T.C. Kimlik No', r.ownerTc)}
+      ${r.ownerTur==='sirket' ? row('Şirket Unvanı', r.ownerName)+row('Vergi Dairesi', r.ownerVd)+row('Vergi No', r.ownerTc) : row('Ad Soyad', r.ownerName)+row('T.C. Kimlik No', r.ownerTc)}
       ${row('Telefon', r.ownerPhone)}
       ${row('E-posta', r.ownerEmail)}
       ${yorumButonlari(r,'owner')}
       <div style="margin-top:16px;font-weight:600;font-size:13px;color:var(--text2);margin-bottom:2px">👤 Alıcı / Kiracı</div>
-      ${row('Ad Soyad', r.buyerName)}
-      ${row('T.C. Kimlik No', r.buyerTc)}
+      ${r.buyerTur==='sirket' ? row('Şirket Unvanı', r.buyerName)+row('Vergi Dairesi', r.buyerVd)+row('Vergi No', r.buyerTc) : row('Ad Soyad', r.buyerName)+row('T.C. Kimlik No', r.buyerTc)}
       ${row('Telefon', r.buyerPhone)}
       ${row('E-posta', r.buyerEmail)}
       ${yorumButonlari(r,'buyer')}
@@ -3790,6 +3834,14 @@ function editRecord(id){
   const phoneAttrs='oninput="formatPhone(this)" maxlength="20" inputmode="tel" placeholder="0 (5XX) XXX XX XX · yurt dışı: +49…"';
   const mailAttrs='oninput="validateEmail(this)" inputmode="email" placeholder="ornek@mail.com"';
   const tcAttrs='oninput="formatTC(this)" maxlength="11" inputmode="numeric" placeholder="11 haneli"';
+  // Şahıs / şirket (18.12.2026): seçime göre etiketler ve vergi dairesi alanı değişir (musteriTurUygula)
+  const kisiBlok=(t)=>{
+    const T=t==='owner'?'owner':'buyer', sirket=r[T+'Tur']==='sirket', lbl='display:block;font-size:12px;color:var(--text2);margin-bottom:3px';
+    return `<div style="margin-bottom:10px"><label style="${lbl}">Şahıs mı, Şirket mi?</label><select id="edit-${T}Tur" onchange="musteriTurUygula('edit-','${T}',this.value==='sirket')" style="${inpStyle}"><option value="sahis"${sirket?'':' selected'}>Şahıs (T.C. Kimlik No)</option><option value="sirket"${sirket?' selected':''}>Şirket (Vergi No)</option></select></div>`
+      + `<div style="margin-bottom:10px"><label id="edit-lbl-${T}Name" style="${lbl}">${sirket?'Şirket Unvanı':'Ad Soyad'}</label><input id="edit-${T}Name" type="text" value="${esc(nameFmt(r[T+'Name']))}" ${nameAttrs} style="${inpStyle}"></div>`
+      + `<div style="margin-bottom:10px"><label id="edit-lbl-${T}Tc" style="${lbl}">${sirket?'Vergi No':'T.C. Kimlik No'}</label><input id="edit-${T}Tc" type="text" value="${esc(r[T+'Tc']||'')}" ${tcAttrs}${sirket?' data-vergi="1"':''} style="${inpStyle}"></div>`
+      + `<div id="edit-wrap-${T}Vd" style="margin-bottom:10px;display:${sirket?'block':'none'}"><label style="${lbl}">Vergi Dairesi</label><input id="edit-${T}Vd" type="text" value="${esc(r[T+'Vd']||'')}" oninput="capitalizeWords(this)" placeholder="Örn. Kozyatağı" style="${inpStyle}"></div>`;
+  };
   const docRow=(t)=>{
     const cur = t==='tapu'?r.tapuLink : t==='kontrat'?r.kontratLink : r.faturaLink;
     const durum = cur?'<span style="color:var(--green);font-weight:600">✓ yüklü</span>':'<span style="color:#b00">yok</span>';
@@ -3808,9 +3860,9 @@ function editRecord(id){
       <div style="display:flex;gap:10px">${fld('Mülk Sah. HB (₺)','edit-hbOwner',num(r.hbOwner),'number','flex:1')}${fld('Alıcı/Kir. HB (₺)','edit-hbBuyer',num(r.hbBuyer),'number','flex:1')}</div>
       ${refBlock}
       <div style="font-weight:600;font-size:13px;color:var(--text2);margin:14px 0 6px">👤 Mülk Sahibi</div>
-      ${fld('Ad Soyad','edit-ownerName',nameFmt(r.ownerName),'text','',nameAttrs)}${fld('T.C. Kimlik No','edit-ownerTc',r.ownerTc||'','text','',tcAttrs)}${fld('Telefon','edit-ownerPhone',phoneFmt(r.ownerPhone),'text','',phoneAttrs)}${fld('E-posta','edit-ownerEmail',r.ownerEmail,'text','',mailAttrs)}
+      ${kisiBlok('owner')}${fld('Telefon','edit-ownerPhone',phoneFmt(r.ownerPhone),'text','',phoneAttrs)}${fld('E-posta','edit-ownerEmail',r.ownerEmail,'text','',mailAttrs)}
       <div style="font-weight:600;font-size:13px;color:var(--text2);margin:14px 0 6px">👤 Alıcı / Kiracı</div>
-      ${fld('Ad Soyad','edit-buyerName',nameFmt(r.buyerName),'text','',nameAttrs)}${fld('T.C. Kimlik No','edit-buyerTc',r.buyerTc||'','text','',tcAttrs)}${fld('Telefon','edit-buyerPhone',phoneFmt(r.buyerPhone),'text','',phoneAttrs)}${fld('E-posta','edit-buyerEmail',r.buyerEmail,'text','',mailAttrs)}
+      ${kisiBlok('buyer')}${fld('Telefon','edit-buyerPhone',phoneFmt(r.buyerPhone),'text','',phoneAttrs)}${fld('E-posta','edit-buyerEmail',r.buyerEmail,'text','',mailAttrs)}
       ${fld('Notlar','edit-notes',nameFmt(r.notes),'text','','oninput="capitalizeWords(this)"')}
       <div style="font-weight:600;font-size:13px;color:var(--text2);margin:14px 0 6px">📎 Evraklar</div>
       ${docRow('tapu')}${docRow('kontrat')}${docRow('fatura')}
@@ -3864,15 +3916,18 @@ async function saveRecordEdit(id){
   const eMailRx=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const eOp=gv('edit-ownerPhone'), eBp=gv('edit-buyerPhone'), eOe=gv('edit-ownerEmail'), eBe=gv('edit-buyerEmail');
   const eOtc=gv('edit-ownerTc'), eBtc=gv('edit-buyerTc');
-  if(eOtc && !isValidTC(eOtc)) eErrors.push('• Mülk sahibi T.C. kimlik no geçersiz (11 haneli ve doğru olmalı)');
-  if(eBtc && !isValidTC(eBtc)) eErrors.push('• Alıcı / kiracı T.C. kimlik no geçersiz (11 haneli ve doğru olmalı)');
+  const eOs=gv('edit-ownerTur')==='sirket', eBs=gv('edit-buyerTur')==='sirket';
+  if(eOtc && (eOs ? !vergiNoGecerli(eOtc) : !isValidTC(eOtc))) eErrors.push(eOs ? '• Mülk sahibi vergi no geçersiz (10 haneli; şahıs şirketinde 11 haneli T.C. no)' : '• Mülk sahibi T.C. kimlik no geçersiz (11 haneli ve doğru olmalı)');
+  if(eBtc && (eBs ? !vergiNoGecerli(eBtc) : !isValidTC(eBtc))) eErrors.push(eBs ? '• Alıcı / kiracı vergi no geçersiz (10 haneli; şahıs şirketinde 11 haneli T.C. no)' : '• Alıcı / kiracı T.C. kimlik no geçersiz (11 haneli ve doğru olmalı)');
+  if(eOs && !gv('edit-ownerVd')) eErrors.push('• Mülk sahibi şirketin vergi dairesi');
+  if(eBs && !gv('edit-buyerVd')) eErrors.push('• Alıcı / kiracı şirketin vergi dairesi');
   if(eOp && !telGecerliMi(eOp)) eErrors.push('• Mülk sahibi telefonu geçersiz format (0 (5XX) XXX XX XX veya yurt dışı için +ülke kodu)');
   if(eBp && !telGecerliMi(eBp)) eErrors.push('• Alıcı telefonu geçersiz format (0 (5XX) XXX XX XX veya yurt dışı için +ülke kodu)');
   if(eOe && !eMailRx.test(eOe)) eErrors.push('• Mülk sahibi e-postası geçersiz format');
   // Kimlik filtresi: yalnız bu düzenlemede DEĞİŞEN alanlara (eski kayıtlar kilitlenmesin)
   { const _k=v=>String(v||'').toLowerCase().replace(/[^0-9a-z@._+-]/g,''), _d=(yeni,eski)=>_k(yeni)!==_k(eski)?yeni:'';
-    kfKontrol([{rol:'Mülk sahibi',isim:gv('edit-ownerName'),tc:_d(eOtc,old.ownerTc),tel:_d(eOp,old.ownerPhone),mail:_d(eOe,old.ownerEmail)},
-               {rol:'Alıcı / kiracı',isim:gv('edit-buyerName'),tc:_d(eBtc,old.buyerTc),tel:_d(eBp,old.buyerPhone),mail:_d(eBe,old.buyerEmail)}])
+    kfKontrol([{rol:'Mülk sahibi',isim:gv('edit-ownerName'),tc:_d(eOtc,old.ownerTc),tel:_d(eOp,old.ownerPhone),mail:_d(eOe,old.ownerEmail),tcSec:eOs?{vergi:1}:undefined},
+               {rol:'Alıcı / kiracı',isim:gv('edit-buyerName'),tc:_d(eBtc,old.buyerTc),tel:_d(eBp,old.buyerPhone),mail:_d(eBe,old.buyerEmail),tcSec:eBs?{vergi:1}:undefined}])
       .filter(x=>!KF_BICIM_RX.test(x))
       .forEach(x=>eErrors.push('• '+x)); }
   if(eBe && !eMailRx.test(eBe)) eErrors.push('• Alıcı e-postası geçersiz format');
@@ -3970,6 +4025,8 @@ async function saveRecordEdit(id){
     ref:refNew,
     ownerName:gv('edit-ownerName'), ownerTc:gv('edit-ownerTc'), ownerPhone:gv('edit-ownerPhone'), ownerEmail:gv('edit-ownerEmail'),
     buyerName:gv('edit-buyerName'), buyerTc:gv('edit-buyerTc'), buyerPhone:gv('edit-buyerPhone'), buyerEmail:gv('edit-buyerEmail'),
+    ownerTur:gv('edit-ownerTur')==='sirket'?'sirket':'sahis', ownerVd:gv('edit-ownerTur')==='sirket'?gv('edit-ownerVd'):'',
+    buyerTur:gv('edit-buyerTur')==='sirket'?'sirket':'sahis', buyerVd:gv('edit-buyerTur')==='sirket'?gv('edit-buyerVd'):'',
     notes:gv('edit-notes'),
     tapuLink:links.tapu, kontratLink:links.kontrat, faturaLink:links.fatura, tahliyeLink:links.tahliye,
     dekontLink: old.dekontLink || null,
@@ -5317,6 +5374,15 @@ function acFaturaKesmeModal(id){
   if(!html) html = '<div style="font-size:13px;color:#A8A59F;padding:10px 0">Bu kayıtta müşteri bilgisi yok.</div>';
   document.getElementById('fk-musteri-liste').innerHTML = html;
   _otoSec.forEach(k=>{ const cb=document.querySelector('.fk-cb[data-key="'+k+'"]'); if(cb) cb.checked=true; });
+  // Kapanışta şirket seçildiyse faturada da şirket, unvan ve vergi dairesi hazır gelsin (18.12.2026)
+  ['owner','buyer'].forEach(k=>{
+    if(r[k+'Tur']!=='sirket') return;
+    const q=c=>document.querySelector('.'+c+'[data-key="'+k+'"]');
+    if(q('fk-tur')) q('fk-tur').value='company';
+    if(q('fk-unvan')) q('fk-unvan').value=r[k+'Name']||'';
+    if(q('fk-vd')) q('fk-vd').value=r[k+'Vd']||'';
+    fkTipDegisti(k);
+  });
 
   document.getElementById('fk-durum').style.display='none';
   document.getElementById('fk-form').style.display='block';
