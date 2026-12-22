@@ -11,6 +11,9 @@
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Kapanış Formu</title>
 <style id="ios-zoom">/* iPhone, 16px altı yazılı kutuya dokununca sayfayı büyütür; telefonda engelle */@media (max-width:900px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea{font-size:16px!important}}</style>
+<!-- Kopya: dogusportal/assets/tl-giris.js ve tel-giris.js (tutar 1.250.000 TL, telefon 0 ( 530 ) 445 44 61; .value eski yazım kalır) -->
+<script src="tl-giris.js?v=1" data-ek="TL" defer></script>
+<script src="tel-giris.js?v=1" defer></script>
 </head>
 <body>
 
@@ -129,8 +132,8 @@
   /* Paylaşım ayrıntıları (ortak danışman / dış firma / taraf) tam satır: telefonda kartın dışına taşmasın */
   .field-row>#f-ref-firm-wrap,.field-row>#f-ref-partner-wrap,.field-row>#f-ref-side-wrap{grid-column:1/-1}
   .currency-input{position:relative}
+  @media(max-width:520px){.field-row.telsatir{grid-template-columns:1fr;margin-bottom:14px}}   /* 0 ( 530 ) 445 44 61 dar kutuya sığmıyor */
   .currency-input span{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:var(--accent-bg);color:var(--accent);font-weight:700;border-radius:7px;font-size:12px;pointer-events:none}
-  .currency-input input{padding-left:38px}
   .type-pills{display:flex;gap:6px}
   .type-pill{padding:9px 15px;border:1px solid var(--border2);border-radius:20px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--text2);transition:all .18s;white-space:nowrap;user-select:none}
   .type-pill:active{transform:scale(.94)}
@@ -456,16 +459,16 @@
       </div>
       <div class="field-row">
         <div class="field"><label>İşlem Tarihi</label><input type="date" id="f-date"></div>
-        <div class="field"><label>İşlem Tutarı (₺)</label>
-          <div class="currency-input"><span>₺</span><input type="text" id="f-amount" placeholder="0" inputmode="numeric" oninput="formatCurrency(this)"></div>
+        <div class="field"><label>İşlem Tutarı (TL)</label>
+          <div class="currency-input"><input type="text" data-tl id="f-amount" placeholder="0" inputmode="numeric" oninput="formatCurrency(this)"></div>
         </div>
       </div>
       <div class="field-row">
-        <div class="field" id="wrap-hb-mulk"><label>Mülk Sahibinden HB (₺)</label>
-          <div class="currency-input"><span>₺</span><input type="text" id="f-hb-owner" placeholder="0" inputmode="numeric" oninput="formatCurrency(this);updateFaturaHesap()"></div>
+        <div class="field" id="wrap-hb-mulk"><label>Mülk Sahibinden HB (TL)</label>
+          <div class="currency-input"><input type="text" data-tl id="f-hb-owner" placeholder="0" inputmode="numeric" oninput="formatCurrency(this);updateFaturaHesap()"></div>
         </div>
-        <div class="field" id="wrap-hb-alici"><label>Alıcı/Kiracıdan HB (₺)</label>
-          <div class="currency-input"><span>₺</span><input type="text" id="f-hb-buyer" placeholder="0" inputmode="numeric" oninput="formatCurrency(this);updateFaturaHesap()"></div>
+        <div class="field" id="wrap-hb-alici"><label>Alıcı/Kiracıdan HB (TL)</label>
+          <div class="currency-input"><input type="text" data-tl id="f-hb-buyer" placeholder="0" inputmode="numeric" oninput="formatCurrency(this);updateFaturaHesap()"></div>
         </div>
       </div>
       <div id="hb-ozet"></div>
@@ -546,8 +549,8 @@
         <input type="text" id="f-address" readonly placeholder="Yukarıdaki alanları doldurun" style="background:#f5f7fa;color:var(--text2)">
       </div>
       <div class="field-row">
-        <div class="field"><label>Kapora (₺)</label>
-          <div class="currency-input"><span>₺</span><input type="text" id="f-deposit" placeholder="0" inputmode="numeric" oninput="formatCurrency(this)"></div>
+        <div class="field"><label>Kapora (TL)</label>
+          <div class="currency-input"><input type="text" data-tl id="f-deposit" placeholder="0" inputmode="numeric" oninput="formatCurrency(this)"></div>
         </div>
         <div id="wrap-paylasim"><div class="field"><label>Paylaşımlı Kapanış</label>
           <select id="f-ref-shared" onchange="toggleSharedAdvisor(this.value)">
@@ -617,8 +620,8 @@
       <div class="field"><label id="lbl-owner-name">Mülk Sahibi Adı</label><input type="text" id="f-owner-name" placeholder="Ad Soyad" oninput="capitalizeWords(this)"></div>
       <div class="field"><label id="lbl-owner-tc">T.C. Kimlik No</label><input type="text" id="f-owner-tc" placeholder="11 haneli" inputmode="numeric" maxlength="11" oninput="formatTC(this)"></div>
       <div class="field" id="wrap-owner-vd" style="display:none"><label>Vergi Dairesi</label><input type="text" id="f-owner-vd" placeholder="Örn. Kozyatağı" oninput="capitalizeWords(this)"></div>
-      <div class="field-row">
-        <div class="field"><label>Telefon</label><input type="text" id="f-owner-phone" placeholder="0 (5XX) XXX XX XX · yurt dışı: +49…" oninput="formatPhone(this)" maxlength="20" inputmode="tel"></div>
+      <div class="field-row telsatir">
+        <div class="field"><label>Telefon</label><input type="text" id="f-owner-phone" placeholder="0 ( 5XX ) XXX XX XX · yurt dışı: +49…" oninput="formatPhone(this)" maxlength="20" inputmode="tel" data-tel="parantez"></div>
         <div class="field"><label>E-posta</label><input type="text" id="f-owner-email" placeholder="ornek@mail.com" inputmode="email" oninput="validateEmail(this)"></div>
       </div>
       </div>
@@ -627,8 +630,8 @@
       <div class="field"><label id="lbl-buyer-name">Alıcı / Kiracı Adı</label><input type="text" id="f-buyer-name" placeholder="Ad Soyad" oninput="capitalizeWords(this)"></div>
       <div class="field"><label id="lbl-buyer-tc">T.C. Kimlik No</label><input type="text" id="f-buyer-tc" placeholder="11 haneli" inputmode="numeric" maxlength="11" oninput="formatTC(this)"></div>
       <div class="field" id="wrap-buyer-vd" style="display:none"><label>Vergi Dairesi</label><input type="text" id="f-buyer-vd" placeholder="Örn. Kozyatağı" oninput="capitalizeWords(this)"></div>
-      <div class="field-row">
-        <div class="field"><label>Telefon</label><input type="text" id="f-buyer-phone" placeholder="0 (5XX) XXX XX XX · yurt dışı: +49…" oninput="formatPhone(this)" maxlength="20" inputmode="tel"></div>
+      <div class="field-row telsatir">
+        <div class="field"><label>Telefon</label><input type="text" id="f-buyer-phone" placeholder="0 ( 5XX ) XXX XX XX · yurt dışı: +49…" oninput="formatPhone(this)" maxlength="20" inputmode="tel" data-tel="parantez"></div>
         <div class="field"><label>E-posta</label><input type="text" id="f-buyer-email" placeholder="ornek@mail.com" inputmode="email" oninput="validateEmail(this)"></div>
       </div>
     </div>
@@ -1112,6 +1115,7 @@ function capitalizeWords(el){
 }
 
 /* Yurt dışı telefon: '+' ile başlar (00 yazılırsa '+'ya çevrilir). +90 girilirse Türkiye formatına döner. */
+function telGoster(v){ return window.TELF ? TELF(v) : (v||''); }   // ekranda 0 ( 530 ) 445 44 61
 function telYurtDisiMi(v){ const t=String(v||'').trim(); return t.startsWith('+') || t.startsWith('00'); }
 function telGecerliMi(v){
   const t=String(v||'').trim();
@@ -1333,6 +1337,7 @@ function kfCanliBagla(){
 document.addEventListener('DOMContentLoaded',kfCanliBagla);
 
 function formatCurrency(el){
+  if(el.__tl) return;   // tl-giris.js biçimliyor (1.250.000 TL)
   // İmleç pozisyonunu kaydet
   let pos = el.selectionStart;
   let raw = el.value.replace(/\./g,'').replace(/[^0-9]/g,'');
@@ -2610,7 +2615,7 @@ function getToplamHB(){
 function getFaturaTutari(){
   return Math.round(getToplamHB() * getFaturaOrani());
 }
-function moneyTR(n){ return (Number(n)||0).toLocaleString('tr-TR') + ' ₺'; }
+function moneyTR(n){ return (Number(n)||0).toLocaleString('tr-TR') + ' TL'; }
 
 /* HB veya adres değişince fatura tutarını canlı güncelle */
 var _sonFaturaTutari = null;
@@ -2857,8 +2862,8 @@ async function submitForm(){
   const phoneRegex = /^0 \(5\d{2}\) \d{3} \d{2} \d{2}$/;
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-  if(ownerPhone && !telGecerliMi(ownerPhone)) errors.push('• Mülk sahibi telefonu geçersiz format (0 (5XX) XXX XX XX veya yurt dışı için +ülke kodu)');
-  if(buyerPhone && !telGecerliMi(buyerPhone)) errors.push('• Alıcı telefonu geçersiz format (0 (5XX) XXX XX XX veya yurt dışı için +ülke kodu)');
+  if(ownerPhone && !telGecerliMi(ownerPhone)) errors.push('• Mülk sahibi telefonu geçersiz format (0 ( 5XX ) XXX XX XX veya yurt dışı için +ülke kodu)');
+  if(buyerPhone && !telGecerliMi(buyerPhone)) errors.push('• Alıcı telefonu geçersiz format (0 ( 5XX ) XXX XX XX veya yurt dışı için +ülke kodu)');
   if(ownerEmail && !emailRegex.test(ownerEmail)) errors.push('• Mülk sahibi e-postası geçersiz format');
   if(buyerEmail && !emailRegex.test(buyerEmail)) errors.push('• Alıcı e-postası geçersiz format');
   const _vnHata = 'geçersiz (şirket vergi no 10 haneli; şahıs şirketinde 11 haneli T.C. no)';
@@ -3629,7 +3634,7 @@ async function showRecordDetail(id){
     if(v.indexOf('Co-op:')===0) return 'Evet — Ofis içi: '+v.slice(6).trim();
     return 'Evet — '+v;
   })();
-  const money=v=> v?fmt(v)+' ₺':'';
+  const money=v=> v?fmt(v):'';
   // Danışmanın ofise kestiği fatura = Toplam HB × danışman pay oranı. totalHB zaten
   // paylaşımlıysa bölünmüş kaydedilir, o yüzden burada tekrar bölmüyoruz.
   const _oran = danismanPayOrani(r.address, r.advisor);
@@ -3755,12 +3760,12 @@ async function showRecordDetail(id){
       ${mkFaturaRow}
       <div style="margin-top:16px;font-weight:600;font-size:13px;color:var(--text2);margin-bottom:2px">👤 Mülk Sahibi</div>
       ${r.ownerTur==='sirket' ? row('Şirket Unvanı', r.ownerName)+row('Vergi Dairesi', r.ownerVd)+row('Vergi No', r.ownerTc) : row('Ad Soyad', r.ownerName)+row('T.C. Kimlik No', r.ownerTc)}
-      ${row('Telefon', r.ownerPhone)}
+      ${row('Telefon', telGoster(r.ownerPhone))}
       ${row('E-posta', r.ownerEmail)}
       ${yorumButonlari(r,'owner')}
       <div style="margin-top:16px;font-weight:600;font-size:13px;color:var(--text2);margin-bottom:2px">👤 Alıcı / Kiracı</div>
       ${r.buyerTur==='sirket' ? row('Şirket Unvanı', r.buyerName)+row('Vergi Dairesi', r.buyerVd)+row('Vergi No', r.buyerTc) : row('Ad Soyad', r.buyerName)+row('T.C. Kimlik No', r.buyerTc)}
-      ${row('Telefon', r.buyerPhone)}
+      ${row('Telefon', telGoster(r.buyerPhone))}
       ${row('E-posta', r.buyerEmail)}
       ${yorumButonlari(r,'buyer')}
       <div data-yorum-durum="${r.id}">${yorumDurumHtml(r)}</div>
@@ -3831,7 +3836,7 @@ function editRecord(id){
   const phoneFmt=(v)=>{if(telYurtDisiMi(v)) return String(v).trim(); let d=String(v||'').replace(/\D/g,''); if(!d) return ''; if(d.length===10&&d[0]==='5') d='0'+d; if(d.length>11) d=d.slice(0,11); if(d.length!==11) return String(v||''); return d[0]+' ('+d.slice(1,4)+') '+d.slice(4,7)+' '+d.slice(7,9)+' '+d.slice(9);};
   const nameFmt=(v)=>String(v||'').replace(/(?:^|\s)\S/g,c=>c.toLocaleUpperCase('tr-TR'));
   const nameAttrs='oninput="capitalizeWords(this)" placeholder="Ad Soyad"';
-  const phoneAttrs='oninput="formatPhone(this)" maxlength="20" inputmode="tel" placeholder="0 (5XX) XXX XX XX · yurt dışı: +49…"';
+  const phoneAttrs='oninput="formatPhone(this)" maxlength="20" inputmode="tel" data-tel="parantez" placeholder="0 ( 5XX ) XXX XX XX · yurt dışı: +49…"';
   const mailAttrs='oninput="validateEmail(this)" inputmode="email" placeholder="ornek@mail.com"';
   const tcAttrs='oninput="formatTC(this)" maxlength="11" inputmode="numeric" placeholder="11 haneli"';
   // Şahıs / şirket (18.12.2026): seçime göre etiketler ve vergi dairesi alanı değişir (musteriTurUygula)
@@ -3856,8 +3861,8 @@ function editRecord(id){
         ${fld('Tarih','edit-date',dateVal,'date','flex:1')}
       </div>
       ${fld('Adres','edit-address',nameFmt(r.address),'text','','oninput="capitalizeWords(this)"')}
-      <div style="display:flex;gap:10px">${fld('İşlem Tutarı (₺)','edit-amount',num(r.amount),'number','flex:1')}${fld('Kapora (₺)','edit-deposit',num(r.deposit),'number','flex:1')}</div>
-      <div style="display:flex;gap:10px">${fld('Mülk Sah. HB (₺)','edit-hbOwner',num(r.hbOwner),'number','flex:1')}${fld('Alıcı/Kir. HB (₺)','edit-hbBuyer',num(r.hbBuyer),'number','flex:1')}</div>
+      <div style="display:flex;gap:10px">${fld('İşlem Tutarı (TL)','edit-amount',num(r.amount),'number','flex:1')}${fld('Kapora (TL)','edit-deposit',num(r.deposit),'number','flex:1')}</div>
+      <div style="display:flex;gap:10px">${fld('Mülk Sah. HB (TL)','edit-hbOwner',num(r.hbOwner),'number','flex:1')}${fld('Alıcı/Kir. HB (TL)','edit-hbBuyer',num(r.hbBuyer),'number','flex:1')}</div>
       ${refBlock}
       <div style="font-weight:600;font-size:13px;color:var(--text2);margin:14px 0 6px">👤 Mülk Sahibi</div>
       ${kisiBlok('owner')}${fld('Telefon','edit-ownerPhone',phoneFmt(r.ownerPhone),'text','',phoneAttrs)}${fld('E-posta','edit-ownerEmail',r.ownerEmail,'text','',mailAttrs)}
@@ -3902,7 +3907,7 @@ async function saveRecordEdit(id){
   const old=_recordsCache.find(x=>String(x.id)===String(id));
   if(!old){alert('Kayıt bulunamadı.');return;}
   const gv=i=>{const el=document.getElementById(i);return el?el.value.trim():'';};
-  const gn=i=>{const el=document.getElementById(i);return Number(el?.value||0);};
+  const gn=i=>{const el=document.getElementById(i);return Number(String(el?.value||0).replace(',','.'))||0;};   // kutu 1.250.000,50 TL gösterir, değeri 1250000,50
   const advisor=gv('edit-advisor');
   const dateNew=gv('edit-date');
   // Zorunlu alan kontrolleri — ana formla aynı kurallar
@@ -3921,8 +3926,8 @@ async function saveRecordEdit(id){
   if(eBtc && (eBs ? !vergiNoGecerli(eBtc) : !isValidTC(eBtc))) eErrors.push(eBs ? '• Alıcı / kiracı vergi no geçersiz (10 haneli; şahıs şirketinde 11 haneli T.C. no)' : '• Alıcı / kiracı T.C. kimlik no geçersiz (11 haneli ve doğru olmalı)');
   if(eOs && !gv('edit-ownerVd')) eErrors.push('• Mülk sahibi şirketin vergi dairesi');
   if(eBs && !gv('edit-buyerVd')) eErrors.push('• Alıcı / kiracı şirketin vergi dairesi');
-  if(eOp && !telGecerliMi(eOp)) eErrors.push('• Mülk sahibi telefonu geçersiz format (0 (5XX) XXX XX XX veya yurt dışı için +ülke kodu)');
-  if(eBp && !telGecerliMi(eBp)) eErrors.push('• Alıcı telefonu geçersiz format (0 (5XX) XXX XX XX veya yurt dışı için +ülke kodu)');
+  if(eOp && !telGecerliMi(eOp)) eErrors.push('• Mülk sahibi telefonu geçersiz format (0 ( 5XX ) XXX XX XX veya yurt dışı için +ülke kodu)');
+  if(eBp && !telGecerliMi(eBp)) eErrors.push('• Alıcı telefonu geçersiz format (0 ( 5XX ) XXX XX XX veya yurt dışı için +ülke kodu)');
   if(eOe && !eMailRx.test(eOe)) eErrors.push('• Mülk sahibi e-postası geçersiz format');
   // Kimlik filtresi: yalnız bu düzenlemede DEĞİŞEN alanlara (eski kayıtlar kilitlenmesin)
   { const _k=v=>String(v||'').toLowerCase().replace(/[^0-9a-z@._+-]/g,''), _d=(yeni,eski)=>_k(yeni)!==_k(eski)?yeni:'';
@@ -4503,7 +4508,7 @@ function showCelebration(name, amount, address, rec){
   if(cy){ cy.innerHTML=rec?yorumKutusu(rec):''; cy.style.display=rec&&(rec.buyerName||rec.ownerName)&&!yorumAlindi(rec)?'block':'none'; }
   document.getElementById('celebrate-name').textContent = 'Tebrikler ' + name.split(' ')[0] + '! 🎊';
   document.getElementById('celebrate-msg').textContent = MOTIVASYON[Math.floor(Math.random()*MOTIVASYON.length)];
-  document.getElementById('celebrate-amount').textContent = Number(amount).toLocaleString('tr-TR') + ' ₺';
+  document.getElementById('celebrate-amount').textContent = Number(amount).toLocaleString('tr-TR') + ' TL';
   document.getElementById('celebrate-address').textContent = address || '';
   showScreen('s-celebrate');
   setTimeout(launchConfetti, 300);
@@ -5160,7 +5165,7 @@ window.addEventListener('message', async function(e){
     <div style="padding:22px 20px 20px;text-align:center">
       <div style="font-size:30px;line-height:1;margin-bottom:10px;opacity:.85">🧾</div>
       <div style="font-size:9.5px;font-weight:700;letter-spacing:.14em;color:#F5D97E;text-transform:uppercase">Kesmen gereken fatura</div>
-      <div id="fatura-onay-tutar" style="font-family:Arial,Helvetica,sans-serif;font-size:36px;font-weight:800;color:#fff;letter-spacing:-.02em;margin:6px 0 5px;text-shadow:0 2px 12px rgba(0,0,0,.28)">0 ₺</div>
+      <div id="fatura-onay-tutar" style="font-family:Arial,Helvetica,sans-serif;font-size:36px;font-weight:800;color:#fff;letter-spacing:-.02em;margin:6px 0 5px;text-shadow:0 2px 12px rgba(0,0,0,.28)">0 TL</div>
       <div id="fatura-onay-detay" style="font-size:11.5px;color:rgba(255,255,255,.72);margin-bottom:18px"></div>
       <div style="border-top:1px dashed rgba(255,255,255,.16);padding-top:15px;margin-bottom:16px;font-size:12.5px;color:rgba(255,255,255,.88);line-height:1.55">
         Bu tutarda faturanı kestin mi?<br><span style="color:rgba(255,255,255,.6);font-size:11.5px">Faturasız kapanış kaydedilemez.</span>
@@ -5222,9 +5227,9 @@ window.addEventListener('message', async function(e){
       </div>
 
       <div style="margin-top:14px;padding:12px 14px;background:#F0EDE6;border-radius:12px;font-size:13px;color:#1A1916">
-        <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span>Matrah</span><b id="fk-matrah">0 ₺</b></div>
-        <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span>KDV %20</span><b id="fk-kdv">0 ₺</b></div>
-        <div style="display:flex;justify-content:space-between;border-top:1px solid #D8D3CA;padding-top:6px;margin-top:6px;font-size:14.5px"><span style="font-weight:700">Genel Toplam</span><b id="fk-toplam" style="color:#1A56A0">0 ₺</b></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span>Matrah</span><b id="fk-matrah">0 TL</b></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span>KDV %20</span><b id="fk-kdv">0 TL</b></div>
+        <div style="display:flex;justify-content:space-between;border-top:1px solid #D8D3CA;padding-top:6px;margin-top:6px;font-size:14.5px"><span style="font-weight:700">Genel Toplam</span><b id="fk-toplam" style="color:#1A56A0">0 TL</b></div>
         <div style="font-size:10.5px;color:#8A867E;margin-top:6px;text-align:center">Girilen tutar KDV dahildir, matrah ters hesaplanır.</div>
       </div>
 
@@ -5277,7 +5282,7 @@ function fkTutarModu(tam){
 }
 
 function fkPara(n){
-  return (Number(n)||0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' ₺';
+  return (Number(n)||0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' TL';
 }
 
 function acFaturaKesmeModal(id){
@@ -5333,7 +5338,7 @@ function acFaturaKesmeModal(id){
       </label>
       <div class="fk-tutar-wrap" data-for="${key}" style="display:none;margin-top:9px;padding-top:9px;border-top:1px dashed #E0DDD6">
         <label style="display:block;font-size:11px;font-weight:600;color:#6B6860;margin-bottom:4px">Hizmet Bedeli (KDV dahil)</label>
-        <input type="number" class="fk-tutar" data-key="${key}" data-yari="${tutar||''}" data-tam="${tutar?(Number(tutar)*2):''}" value="${tutar ? (_fkTamTutar ? Number(tutar)*_carp : Number(tutar)) : ''}" min="0" step="0.01" placeholder="0" oninput="fkHesapla()" style="width:100%;padding:10px 12px;border:1.5px solid #E0DDD6;border-radius:10px;font-size:14px;font-weight:600;box-sizing:border-box">
+        <input type="number" data-tl="0" class="fk-tutar" data-key="${key}" data-yari="${tutar||''}" data-tam="${tutar?(Number(tutar)*2):''}" value="${tutar ? (_fkTamTutar ? Number(tutar)*_carp : Number(tutar)) : ''}" min="0" step="0.01" placeholder="0" oninput="fkHesapla()" style="width:100%;padding:10px 12px;border:1.5px solid #E0DDD6;border-radius:10px;font-size:14px;font-weight:600;box-sizing:border-box">
         <label style="display:block;font-size:11px;font-weight:600;color:#6B6860;margin:8px 0 4px">Müşteri Tipi</label>
         <select class="fk-tur" data-key="${key}" onchange="fkTipDegisti('${key}')" style="width:100%;padding:9px 12px;border:1.5px solid #E0DDD6;border-radius:10px;font-size:13px;box-sizing:border-box;background:#fff">
           <option value="person">Şahıs (TC Kimlik No)</option>
