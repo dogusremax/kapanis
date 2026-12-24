@@ -5747,7 +5747,7 @@ async function bldAboneOl(){
   const token=await bldToken();
   if(!token) throw new Error('Bildirim adresi alınamadı');
   const kisi=bldKisi();
-  const j=await bldPost('pushAbone',{danisman:kisi,token:token,cihaz:bldCihaz()});
+  const j=await bldPost('pushAbone',{danisman:kisi,token:token,cihaz:bldCihaz(),pin:oturumPin(),eski:localStorage.getItem('bld_token')||''});
   if(!j.ok) throw new Error(j.error||'Kayıt olmadı');
   try{ localStorage.setItem('bld_token',token); localStorage.setItem('bld_kisi',kisi); localStorage.setItem('bld_tarih',String(Date.now())); }catch(e){}
   return token;
