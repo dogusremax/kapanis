@@ -2064,6 +2064,8 @@ function selectAdvisorChip(name){
   document.getElementById('adv-step-1').style.display='none';
   document.getElementById('adv-step-2').style.display='block';
   const pi=document.getElementById('advisor-pin');
+  pi.maxLength=name===BROKER_NAME?6:4;   // Broker yönetici PIN'i 6 hane, danışman PIN'i 4 hane
+  pi.placeholder='•'.repeat(pi.maxLength);
   pi.value=''; document.getElementById('pin-error').textContent='';
   setTimeout(()=>pi.focus(),150);
 }
@@ -2078,7 +2080,10 @@ function advBack(){
 function pinAutoSubmit(el){
   el.value=el.value.replace(/\D/g,'');
   document.getElementById('pin-error').textContent='';
-  if(el.value.length===4) loginAdvisor();
+  clearTimeout(pinAutoSubmit._t);
+  const n=el.value.length;
+  if(n===el.maxLength) loginAdvisor();
+  else if(n===4) pinAutoSubmit._t=setTimeout(()=>{ if(el.value.length===4) loginAdvisor(); },1200);   // 4 haneli broker PIN'i: yazmaya devam edilmezse dene
 }
 
 function selectAdvisor(el,name){
@@ -2100,7 +2105,9 @@ async function loginAdvisor(){
   try{ j = await girisSunucu(enteredPin); }
   catch(e){ if(err) err.textContent='Sunucuya ulaşılamadı, tekrar dene'; loginAdvisor._bekliyor=false; return; }
   loginAdvisor._bekliyor = false;
-  if(!j || !j.ok || canonAdvisor(j.ad)!==selectedAdvisor){
+  const uygun = j && j.ok && (canonAdvisor(j.ad)===selectedAdvisor || (j.admin && selectedAdvisor===BROKER_NAME));
+  if(!uygun && pinInput && pinInput.value!==enteredPin){ pinAutoSubmit(pinInput); return; }   // kontrol sürerken yazmaya devam edildi
+  if(!uygun){
     if(err) err.textContent=girisHataMetni(j);
     if(pinInput){ pinInput.classList.remove('pin-shake'); void pinInput.offsetWidth; pinInput.classList.add('pin-shake'); pinInput.value=''; pinInput.focus(); }
     return;
