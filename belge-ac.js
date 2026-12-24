@@ -69,27 +69,55 @@
     };
   }
 
+  /* Evrak hazırlanırken sayfa kullanılabilir kalır: altta küçük bir bilgi kutusu, "Vazgeç" ve gecikirse "Drive'da aç" */
+  var kutu = null, kutuSaat = 0, istek = null;
+  function kutuKapat() { clearInterval(kutuSaat); if (kutu) { kutu.remove(); kutu = null; } }
+  function vazgec() { sira++; if (istek) { istek.abort(); istek = null; } kutuKapat(); }
+  function kutuAc(drive) {
+    var bas = Date.now();
+    kutu = el('div', 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:2147483000;box-sizing:border-box;width:max-content;max-width:calc(100vw - 24px);display:flex;align-items:center;gap:8px;background:#12275C;color:#fff;border-radius:14px;padding:10px 12px 10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35)');
+    kutu.id = 'belgeKutu'; kutu.setAttribute('role', 'status');
+    var yazi = el('span', 'font:600 14px system-ui,sans-serif', 'Evrak hazırlanıyor…');
+    var d = el('a', DUGME + 'background:#fff;color:#12275C;display:none', "Drive'da aç"); d.href = drive; d.target = '_blank'; d.rel = 'noopener'; d.setAttribute('data-drive', '1');
+    var v = el('button', DUGME + 'background:rgba(255,255,255,.18);color:#fff', 'Vazgeç'); v.type = 'button'; v.onclick = vazgec;
+    kutu.append(yazi, d, v); document.body.appendChild(kutu);
+    kutuSaat = setInterval(function () {
+      var sn = Math.round((Date.now() - bas) / 1000);
+      yazi.textContent = 'Evrak hazırlanıyor… ' + sn + ' sn';
+      if (sn >= 12) d.style.display = '';
+    }, 1000);
+  }
+
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href*="drive.google.com/file/d/"]');
     if (!a || a.hasAttribute('data-drive')) return;
     var m = /\/file\/d\/([\w-]+)/.exec(a.href), pin = window.BELGE_PIN ? window.BELGE_PIN() : '';
     if (!m || !pin) return;
     e.preventDefault(); e.stopPropagation();
-    var p = ac(a.href);
-    p.govde.appendChild(el('p', 'margin-top:32vh', 'Evrak açılıyor…'));
-    fetch(UC, { method: 'POST', body: new URLSearchParams({ action: 'belgeAc', pin: pin, id: m[1] }), redirect: 'follow' })
+    vazgec(); kapat();
+    var drive = a.href, no = sira, sure = 0;
+    kutuAc(drive);
+    istek = window.AbortController ? new AbortController() : null;
+    if (istek) sure = setTimeout(function (i) { i.abort(); }, 60000, istek);
+    fetch(UC, { method: 'POST', body: new URLSearchParams({ action: 'belgeAc', pin: pin, id: m[1] }), redirect: 'follow', signal: istek ? istek.signal : undefined })
       .then(function (r) { return r.json(); })
       .then(function (j) {
-        if (p.no !== sira) return;
+        clearTimeout(sure);
+        if (no !== sira) return;
         if (!j || !j.ok) throw new Error((j && j.error) || 'açılamadı');
         var s = atob(j.b64), u8 = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u8[i] = s.charCodeAt(i);
-        var blob = new Blob([u8], { type: j.tip });
+        kutuKapat(); istek = null;
+        var p = ac(drive), blob = new Blob([u8], { type: j.tip });
         blobUrl = URL.createObjectURL(blob); p.ad.textContent = j.ad; indirBagla(p, blob, j.ad);
-        if (/pdf/i.test(j.tip)) return pdfCiz(p, u8);
-        p.govde.textContent = '';
+        if (/pdf/i.test(j.tip)) return pdfCiz(p, u8).catch(function (h) { console.warn('belge-ac', h); if (p.no === sira) driveGoster(p, 'Evrak burada gösterilemedi, "İndir" ile de açılabilir.'); });
         if (/^image\/(jpe?g|png|webp|gif)/i.test(j.tip)) { var g = el('img', 'max-width:100%;background:#fff'); g.alt = j.ad; g.src = blobUrl; p.govde.appendChild(g); }
         else p.govde.appendChild(el('p', 'margin-top:28vh', 'Bu dosya türü burada gösterilemiyor, "İndir" ile açılabilir.'));
       })
-      .catch(function (h) { console.warn('belge-ac', h); if (p.no === sira) { p.ad.textContent = 'Evrak'; driveGoster(p, 'Evrak burada açılamadı.'); } });
+      .catch(function (h) {
+        clearTimeout(sure); console.warn('belge-ac', h);
+        if (no !== sira) return;   // kullanıcı vazgeçti ya da başka evraka geçti
+        kutuKapat(); istek = null;
+        var p = ac(drive); p.ad.textContent = 'Evrak'; driveGoster(p, 'Evrak burada açılamadı.');
+      });
   }, true);
 })();
