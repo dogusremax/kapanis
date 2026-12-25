@@ -98,7 +98,7 @@
     var drive = a.href, no = sira, sure = 0;
     kutuAc(drive);
     istek = window.AbortController ? new AbortController() : null;
-    if (istek) sure = setTimeout(function (i) { i.abort(); }, 60000, istek);
+    if (istek) sure = setTimeout(function (i) { i.abort(); }, 120000, istek);   // şirket evrakında 26 MB'lık dosya var
     fetch(UC, { method: 'POST', body: new URLSearchParams({ action: 'belgeAc', pin: pin, id: m[1] }), redirect: 'follow', signal: istek ? istek.signal : undefined })
       .then(function (r) { return r.json(); })
       .then(function (j) {
@@ -107,10 +107,16 @@
         if (!j || !j.ok) throw new Error((j && j.error) || 'açılamadı');
         var s = atob(j.b64), u8 = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u8[i] = s.charCodeAt(i);
         kutuKapat(); istek = null;
+        // data-indir: bilgisayarda doğrudan iner; telefonda paylaş penceresi dokunuş istediğinden evrak açılır, İndir oradadır
+        if (a.hasAttribute('data-indir') && !/iPhone|iPad|Android/i.test(navigator.userAgent)) {
+          var u = URL.createObjectURL(new Blob([u8], { type: j.tip })), i2 = document.createElement('a');
+          i2.href = u; i2.download = j.ad; document.body.appendChild(i2); i2.click(); i2.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+          return;
+        }
         var p = ac(drive), blob = new Blob([u8], { type: j.tip });
         blobUrl = URL.createObjectURL(blob); p.ad.textContent = j.ad; indirBagla(p, blob, j.ad);
         if (/pdf/i.test(j.tip)) return pdfCiz(p, u8).catch(function (h) { console.warn('belge-ac', h); if (p.no === sira) driveGoster(p, 'Evrak burada gösterilemedi, "İndir" ile de açılabilir.'); });
-        if (/^image\/(jpe?g|png|webp|gif)/i.test(j.tip)) { var g = el('img', 'max-width:100%;background:#fff'); g.alt = j.ad; g.src = blobUrl; p.govde.appendChild(g); }
+        if (j.onizleme || /^image\/(jpe?g|png|webp|gif)/i.test(j.tip)) { var g = el('img', 'max-width:100%;background:#fff'); g.alt = j.ad; g.src = j.onizleme || blobUrl; p.govde.appendChild(g); }
         else p.govde.appendChild(el('p', 'margin-top:28vh', 'Bu dosya türü burada gösterilemiyor, "İndir" ile açılabilir.'));
       })
       .catch(function (h) {
