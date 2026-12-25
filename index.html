@@ -367,7 +367,7 @@
         <h2 id="pin-title" style="text-align:center">Tebrikler! 🎉</h2>
         <p class="subtitle" style="text-align:center">Şimdi beraber kapatalım mı? PIN kodunu gir.</p>
         <div class="field" id="pin-field" style="text-align:center">
-          <input type="password" id="advisor-pin" placeholder="••••" maxlength="4" inputmode="numeric" oninput="pinAutoSubmit(this)" onkeydown="if(event.key==='Enter')loginAdvisor()" style="letter-spacing:6px;font-size:18px;text-align:center">
+          <input type="password" id="advisor-pin" placeholder="••••" maxlength="4" inputmode="numeric" autocomplete="off" onpaste="pinYapistir(event,this)" oninput="pinAutoSubmit(this)" onkeydown="if(event.key==='Enter')loginAdvisor()" style="letter-spacing:6px;font-size:18px;text-align:center">
           <div id="pin-error"></div>
         </div>
         <button class="btn btn-primary" onclick="loginAdvisor()">Devam Et</button>
@@ -376,7 +376,7 @@
     <div id="login-admin" style="display:none">
       <h2>Broker Girişi</h2>
       <p class="subtitle">Broker şifresini girin</p>
-      <div class="field"><label>Şifre</label><input type="password" id="admin-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')loginAdmin()"></div>
+      <div class="field"><label>Şifre</label><input type="password" id="admin-pass" placeholder="••••••" inputmode="numeric" autocomplete="new-password" onkeydown="if(event.key==='Enter')loginAdmin()"></div>
       <button class="btn btn-primary" onclick="loginAdmin()">Giriş Yap</button>
     </div>
   </div>
@@ -2077,13 +2077,18 @@ function advBack(){
   document.getElementById('adv-step-2').style.display='none';
   document.getElementById('adv-step-1').style.display='block';
 }
+// Mesajdan boşlukla kopyalanan PIN kutuya eksik girmesin
+function pinYapistir(e,el){
+  const t=((e.clipboardData&&e.clipboardData.getData('text'))||'').replace(/\D/g,'');
+  if(!t) return;
+  e.preventDefault(); el.value=t.slice(0,el.maxLength); pinAutoSubmit(el);
+}
 function pinAutoSubmit(el){
   el.value=el.value.replace(/\D/g,'');
   document.getElementById('pin-error').textContent='';
-  clearTimeout(pinAutoSubmit._t);
   const n=el.value.length;
   if(n===el.maxLength) loginAdvisor();
-  else if(n===4) pinAutoSubmit._t=setTimeout(()=>{ if(el.value.length===4) loginAdvisor(); },1200);   // 4 haneli broker PIN'i: yazmaya devam edilmezse dene
+  // Broker kutusunda 4 hanede kendiliğinden denenmez: 6 haneli PIN'e bakarak yazan kişinin yazdığı siliniyordu. 4 haneli PIN "Devam Et" ile girer.
 }
 
 function selectAdvisor(el,name){
@@ -2123,11 +2128,11 @@ async function loginAdvisor(){
 async function loginAdmin(){
   const el=document.getElementById('admin-pass');
   if(!el)return;
-  const sifre=el.value;
+  const sifre=el.value.replace(/\s/g,'');
   if(!sifre){alert('Şifre gir');return}
   let j=null;
   try{ j = await girisSunucu(sifre); }catch(e){ alert('Sunucuya ulaşılamadı, tekrar dene'); return; }
-  if(!j || !j.ok || !j.admin){ alert(j && j.error==='kilit' ? 'Çok fazla hatalı deneme. 15 dakika sonra tekrar dene.' : 'Şifre hatalı'); return; }
+  if(!j || !j.ok || !j.admin){ alert(j && j.error==='kilit' ? 'Çok fazla hatalı deneme. 15 dakika sonra tekrar dene.' : 'Şifre hatalı. WhatsApp ile size gelen en son PIN geçerlidir.'); el.value=''; el.focus(); return; }
   currentUser={type:'admin',pin:sifre};
   try{ localStorage.setItem('kapanis_user', JSON.stringify(currentUser)); }catch(e){ console.warn('Sessiz hata:', e); }
   try{
