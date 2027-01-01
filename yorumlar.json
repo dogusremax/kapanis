@@ -1,5 +1,5 @@
 {
-  "guncelleme": "31.12.2026 14:44:25",
+  "guncelleme": "01.01.2027 14:57:58",
   "ozet": [
     {
       "ad": "Umut Tokkuş",
@@ -262,7 +262,7 @@
     ],
     "jsonUrller": [
       "https://remax.com.tr/api/ip-location",
-      "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=41.6005429&lon=-93.6091115&accept-language=tr&addressdetails=1",
+      "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=29.4241203&lon=-98.4936337&accept-language=tr&addressdetails=1",
       "https://remaxsiteapi.remax.com.tr/api/Common/GetPropertyCategoryTree",
       "https://remaxsiteapi.remax.com.tr/api/Office/GetOfficeReviewSummary?OfficeId=801",
       "https://remaxsiteapi.remax.com.tr/api/Employee/GetEmployeeReviewSummary?EmployeeId=28251",
